@@ -26,7 +26,8 @@ details { margin: 1rem 0; overflow-wrap: anywhere; }
 .reread { background: white; border: 1px solid var(--line); padding: 1rem 1.5rem; margin: 1rem 0; }
 
 /* Dark all the way out, so overscroll and rubber-band stretch show night, not white. */
-html, body { background: #120d0b; margin: 0; overflow-x: clip; }
+html { background: #120d0b; scrollbar-gutter: stable; } /* a scrollbar coming or going does not push the top bar sideways */
+html, body { margin: 0; overflow-x: clip; }
 html { color-scheme: dark; }
 :root {
   --night: #120d0b;
@@ -53,6 +54,13 @@ html { color-scheme: dark; }
   flex-direction: column;
   color: var(--text);
   font: 400 1.125rem/1.6 var(--serif);
+}
+/* The glow belongs to the window, not the page, so it stays the same from one screen to the next. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background:
     radial-gradient(ellipse 70% 50% at 50% 0%, rgba(200, 163, 90, .10), transparent 70%),
     radial-gradient(ellipse 90% 60% at 50% 110%, rgba(184, 56, 42, .08), transparent 70%),
@@ -68,11 +76,14 @@ em { font-style: italic; color: var(--gold); }
 h1:focus { outline: none; } /* focused by script for screen readers; it is not a control */
 
 /* Header */
-.bar { display: flex; align-items: center; gap: 1rem; padding: .9rem clamp(1rem, 4vw, 2.5rem); border-bottom: 1px solid rgba(200, 163, 90, .18); }
+.top { --side: clamp(1rem, 4vw, 2.5rem); --gap: 1rem; position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: 4.3rem; padding: .5rem var(--side); }
+.top.in-game { position: relative; } /* long game pages carry it along as they scroll */
 .brand { display: flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; font-size: 1.55rem; letter-spacing: .15em; white-space: nowrap; }
 .brand [lang="ja"] { display: block; margin: 0; font-size: 1.35rem; line-height: 1; letter-spacing: .15em; text-box: trim-both text; }
 .brand-en { display: block; margin-left: .9rem; font-size: .8rem; line-height: 1; letter-spacing: .3em; text-transform: uppercase; color: var(--text-soft); text-box: trim-both cap alphabetic; translate: 0 .16em; } /* caps centered on the kanji ink, which sits low in its em box */
-.where { margin-left: auto; font-size: .9rem; color: var(--text-soft); letter-spacing: .05em; }
+.where { position: absolute; right: calc(var(--side) + 2.5rem + var(--gap)); top: 50%; translate: 0 calc(-50% + .1em); max-width: calc(100% - 2 * var(--side) - 7.16rem - 2 * var(--gap)); font-size: .9rem; line-height: 1.4; text-align: right; color: var(--text-soft); letter-spacing: .05em; opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s .18s; }
+.in-game .where { opacity: 1; visibility: visible; transition: opacity .35s ease .1s, visibility 0s; }
+.where .gone { position: absolute; white-space: nowrap; }
 .icon-button { font: inherit; font-size: .85rem; color: var(--text-soft); background: transparent; border: 1px solid rgba(200, 163, 90, .35); border-radius: 999px; padding: .3rem .9rem; cursor: pointer; }
 .icon-button.sound { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; color: var(--gold); border-radius: 50%; transition: background .3s, color .3s, border-color .3s; }
 @media (hover: hover) { .icon-button.sound:hover { background: rgba(200, 163, 90, .12); } }
@@ -112,17 +123,15 @@ button.primary, button.secondary, .reread { text-box: trim-both cap alphabetic; 
 
 /* Home and its menus: one screen at a time, always exactly the height of the window. The heading
    and buttons stay put; if a small phone cannot fit the middle, only .menu-scroll scrolls. */
-#app:has(.stage-intro) { height: 100dvh; min-height: 0; overflow: hidden; }
-.menu-top { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; min-height: 4.3rem; padding: .9rem clamp(1rem, 4vw, 2.5rem); }
-.menu-top .sound { margin-left: auto; }
+#app:has(.stage-intro:not(.leaving)) { height: 100dvh; min-height: 0; overflow: hidden; }
 button.brand { min-height: 0; padding: 0; background: none; border: 0; border-radius: 2px; font-family: var(--serif); font-weight: 400; cursor: pointer; }
 .brand > * { flex: none; }
 .brand-ja, .title-ja { white-space: nowrap; }
 /* The corner title. On home it is hidden there: the kanji travel to the middle (moveTitle in app.ts)
    while the romaji beside them fades. Between two menus neither changes. */
-.menu-top .brand-en { transition: opacity .25s ease .4s; } /* once the kanji have nearly landed */
-.menu-top.at-home .brand-en { opacity: 0; transition: opacity .12s ease; }
-.menu-top.at-home .brand-ja { visibility: hidden; }
+.brand-en { transition: opacity .25s ease .4s; } /* once the kanji have nearly landed */
+.at-home .brand-en { opacity: 0; transition: opacity .12s ease; }
+.at-home .brand-ja { visibility: hidden; }
 main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; padding: 4.3rem 0 max(1.5rem, env(safe-area-inset-bottom)); }
 .menu-screen { grid-area: 1 / 1; position: relative; width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .menu-screen > * { flex: none; }
@@ -140,8 +149,11 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 .menu-screen:not(.screen-home).enter-back, .screen-home.enter-back > :not(h1, .smoke) { animation: screen-in-back .38s cubic-bezier(.25, .7, .3, 1) both; }
 /* The last screen is still leaving under the new one, so the new one waits a moment. */
 .menu-screen.after-old:not(.screen-home)[class*="enter-"], .menu-screen.after-old.screen-home[class*="enter-"] > :not(h1, .smoke) { animation-delay: .12s; }
-.menu-screen.no-clicks { pointer-events: none; }
 .menu-screen.leaving { pointer-events: none; }
+/* The game's screens fade in over the last one as it fades out. */
+.stage:not(.stage-intro) > .after-old { animation: fade-in .35s ease .1s both; }
+.no-clicks { pointer-events: none; }
+.stage.leaving { flex: none; min-height: 0; pointer-events: none; animation: fade-out .18s ease-out forwards; }
 .menu-screen.leaving .title-ja { visibility: hidden; } /* the corner title has set off from here */
 .screen-home[class*="enter-"] .title-en { animation: fade-in .4s ease .3s both; }
 .menu-screen:not(.screen-home).leaving, .screen-home.leaving :is(.smoke, .title-en) { animation: fade-out .18s ease-out forwards; }
@@ -269,7 +281,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 /* A phone on its side: use the width. */
 @media (max-height: 30rem) {
   main.stage-intro { padding: 3.6rem 0 .75rem; }
-  .menu-top { min-height: 3.6rem; padding-block: .5rem; }
+  .top { min-height: 3.6rem; }
   .menu-screen > h1 { font-size: 1.5rem; margin-bottom: .5rem; }
   .menu-screen .actions { margin-top: .75rem; }
   .title-ja { font-size: 3.5rem; }
@@ -461,9 +473,9 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 .record-rounds li:nth-child(n+6) { animation-delay: .5s; }
 
 @media (max-width: 40rem) {
-  .bar .brand-en { display: none; } /* the round and score need the room */
-  .where { font-size: .8rem; }
-  .bar { gap: .6rem; }
+  .in-game .brand-en { opacity: 0; transition: opacity .12s ease; } /* the round and score take its place */
+  .where { font-size: .8rem; letter-spacing: 0; }
+  .top { --gap: .45rem; }
   .page .steps { grid-template-columns: 1fr; margin-top: .9rem; gap: .9rem; }
   .page .steps li { padding-top: .8rem; }
   .slip-body { flex-direction: column-reverse; align-items: center; }

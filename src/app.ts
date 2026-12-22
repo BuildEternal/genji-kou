@@ -212,20 +212,72 @@ export function mountGame(root: HTMLElement, db: Database) {
 
   const soundButton = () => `<button id="sound-toggle" class="icon-button sound" type="button" aria-pressed="${soundEnabled()}" aria-label="Sound" title="${soundEnabled() ? 'Sound On' : 'Sound Off'}">${SOUND_ICON}</button>`;
 
-  function render(focus = true) {
+  // The top bar is made once and stays through the menus and the game, so that whatever changes in
+  // it can fade: on home it holds only the sound button, on the other menus also the small title,
+  // and in a game the round and score as well.
+  function syncTop() {
+    const top = root.querySelector<HTMLElement>('.top')!;
+    const inGame = phase !== 'intro';
+    const atHome = !inGame && menu === 'home';
+    const wasInGame = top.classList.contains('in-game');
+    top.classList.toggle('in-game', inGame);
+    top.classList.toggle('at-home', atHome);
+    top.querySelector('.brand')!.toggleAttribute('inert', atHome);
+    const where = top.querySelector<HTMLElement>('.where')!;
+    where.setAttribute('aria-hidden', String(!inGame));
+    if (inGame) syncStatus(where, wasInGame); // otherwise the last words stay while they fade out
+  }
+
+  // The round, the game's name and the score. When one of them changes, only that one fades over
+  // to its new value, and any neighbor it pushes aside slides there.
+  function syncStatus(where: HTMLElement, animate: boolean) {
+    // Measured from the right, where the line is anchored; the dot after a part is not part of its value.
+    const read = () => [...where.querySelectorAll<HTMLElement>('.keep:not(.gone)')].map(el => ({
+      el, value: el.innerHTML.replace(/ ·$/, ''), right: where.offsetWidth - el.offsetLeft - el.offsetWidth, start: where.offsetWidth - el.offsetLeft, top: el.offsetTop,
+    }));
+    const old = read();
+    // The final record shows the score itself, so the bar leaves it out there.
+    where.innerHTML = keep([escape(roundLabel()), gameName(), ...(tutorial || phase === 'summary' ? [] : [scoreLabel()])]);
+    if (!animate || !motionAllowed()) return;
+    const now = read();
+    now.forEach(({ el, value, start }, i) => {
+      if (value !== old[i]?.value) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 100, easing: 'ease', fill: 'backwards' });
+      else if (start !== old[i].start) el.animate([{ transform: `translateX(${start - old[i].start}px)` }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+    });
+    old.filter(({ value }, i) => value !== now[i]?.value).forEach(({ el, right, top }) => {
+      el.classList.add('gone');
+      el.style.right = `${right}px`;
+      el.style.top = `${top}px`;
+      el.setAttribute('aria-hidden', 'true');
+      where.append(el);
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: 'ease', fill: 'forwards' }).onfinish = () => el.remove();
+    });
+  }
+
+  /** Draw the current screen. With fadeOld, the last one fades out where it stood while the new one arrives. */
+  function render(focus = true, fadeOld = false) {
     popup = null; // a full render never keeps a popup; popups open on top without re-rendering
-    // Home has no bar, only the floating sound button. On its menus the title sits small in the
-    // corner, exactly where the game's bar puts it, so it stays still when a game begins.
-    const brand = `<button class="brand" id="brand-home" type="button" aria-label="Genji-kō home"${phase === 'intro' && menu === 'home' ? ' inert' : ''}><span class="brand-ja" lang="ja">源氏香</span><span class="brand-en">Genji-kō</span></button>`;
-    root.innerHTML = phase === 'intro'
-      ? `<header class="menu-top${menu === 'home' ? ' at-home' : ''}">${brand}${soundButton()}</header><main id="main" class="stage stage-intro" tabindex="-1">${menuScreen()}</main>`
-      : `<header class="bar">
-        ${brand}
-        <span class="where">${keep([escape(roundLabel()), gameName(), ...(tutorial ? [] : [scoreLabel()])])}</span>
-        ${soundButton()}
-      </header>
-      <main id="main" class="stage stage-${phase}" tabindex="-1">${content()}</main>`;
+    root.querySelectorAll('.popup, .veil').forEach(el => el.remove());
+    if (!root.querySelector('.top')) {
+      root.innerHTML = `<header class="top"><button class="brand" id="brand-home" type="button" aria-label="Genji-kō home"><span class="brand-ja" lang="ja">源氏香</span><span class="brand-en">Genji-kō</span></button><span class="where"></span>${soundButton()}</header><main></main>`;
+      bindTop();
+    }
+    const old = root.querySelector<HTMLElement>('main')!;
+    const spot = fadeOld && motionAllowed() ? old.getBoundingClientRect() : null;
+    if (spot && window.scrollY > 40) root.querySelector('.top')!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); // it was scrolled away
+    syncTop();
+    const main = document.createElement('main');
+    main.id = 'main';
+    main.className = `stage stage-${phase}`;
+    main.tabIndex = -1;
+    main.innerHTML = phase === 'intro' ? menuScreen() : content();
     enter = null;
+    old.before(main); // first, so that looking up an id finds the new screen
+    if (spot) {
+      old.removeAttribute('id');
+      old.style.cssText = `position: absolute; margin: 0; left: ${spot.left}px; top: ${spot.top}px; width: ${spot.width}px;`;
+      handOver(old, main.firstElementChild as HTMLElement);
+    } else old.remove();
     bind();
     if (phase === 'reading' && !readingHeight) measureReading();
     if (focus) root.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
@@ -467,14 +519,24 @@ export function mountGame(root: HTMLElement, db: Database) {
     window.setTimeout(() => { leaving = false; then(); }, 220);
   }
 
-  function go(next: typeof phase) {
+  function go(next: typeof phase, fadeOld = false) {
     phase = next;
-    popup = null;
-    render();
+    render(true, fadeOld);
     window.scrollTo?.(0, 0);
   }
 
-  // Move between home and its menus. The header stays; the next screen slides in over the last one
+  // One screen leaves while the next arrives over it.
+  function handOver(old: HTMLElement, screen: HTMLElement) {
+    old.classList.add('leaving');
+    old.setAttribute('inert', '');
+    // Until the old screen has gone, a second click must not land on whatever slid in under it.
+    leaving = true;
+    // 'after-old' carries the slide's delay, so it must stay: taking it off would make the slide jump ahead.
+    screen.classList.add('after-old', 'no-clicks');
+    window.setTimeout(() => { leaving = false; old.remove(); screen.classList.remove('no-clicks'); }, 220);
+  }
+
+  // Move between home and its menus. The top bar stays; the next screen slides in over the last one
   // as it slides out, and the title sets off at once.
   function toMenu(next: Menu, direction: 'forward' | 'back') {
     if (leaving) return;
@@ -487,18 +549,12 @@ export function mountGame(root: HTMLElement, db: Database) {
       template.innerHTML = menuScreen();
       const screen = template.content.firstElementChild as HTMLElement;
       enter = null;
-      root.querySelector('.menu-top')!.classList.toggle('at-home', menu === 'home');
-      root.querySelector('#brand-home')!.toggleAttribute('inert', menu === 'home');
+      syncTop();
       old.before(screen); // first, so that looking up an id finds the new screen
       if (motionAllowed()) {
         old.classList.remove('enter-forward', 'enter-back');
-        old.classList.add('leaving', `exit-${direction}`);
-        old.setAttribute('inert', '');
-        // Until the old screen has gone, a second click must not land on whatever slid in under it.
-        leaving = true;
-        // 'after-old' carries the slide's delay, so it must stay: taking it off would make the slide jump ahead.
-        screen.classList.add('after-old', 'no-clicks');
-        window.setTimeout(() => { leaving = false; old.remove(); screen.classList.remove('no-clicks'); }, 220);
+        old.classList.add(`exit-${direction}`);
+        handOver(old, screen);
       } else old.remove();
       bindMenu(screen);
       screen.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
@@ -533,10 +589,11 @@ export function mountGame(root: HTMLElement, db: Database) {
 
   // From a game back to the menus.
   function toIntro(next: Menu) {
+    if (leaving) return;
     tutorial = false;
     menu = next;
     enter = next === 'home' ? 'back' : 'forward';
-    moveTitle(() => go('intro'));
+    moveTitle(() => go('intro', true));
   }
 
   function startRound() {
@@ -545,7 +602,7 @@ export function mountGame(root: HTMLElement, db: Database) {
     position = 0;
     readingHeight = 0;
     play('begin');
-    go('reading');
+    go('reading', true);
   }
 
   function startGame() {
@@ -557,9 +614,10 @@ export function mountGame(root: HTMLElement, db: Database) {
 
   /** Begin a game with these rules; a blank seed makes a new random game. */
   function begin(rules: Settings, typedSeed = '') {
+    if (leaving) return;
     settings = { ...rules, rounds: clampRounds(rules.rounds) };
     seed = typedSeed.trim() || randomSeed();
-    leave('.menu-screen', startGame);
+    startGame();
   }
 
   /** Show the draft's values in the Customize form, with a reset button beside each one that differs from its preset. */
@@ -712,12 +770,13 @@ export function mountGame(root: HTMLElement, db: Database) {
     screen.querySelector('#tutorial-button')?.addEventListener('click', () => {
       settings = { ...PRESETS[preset].settings };
       tutorial = true;
-      leave('.menu-screen', startRound);
+      startRound();
     });
     bindCustomize(screen);
   }
 
-  function bind() {
+  /** Bind the top bar, once: it outlives every screen. */
+  function bindTop() {
     root.querySelector('#sound-toggle')?.addEventListener('click', () => {
       setSoundEnabled(!soundEnabled());
       const button = root.querySelector<HTMLButtonElement>('#sound-toggle')!;
@@ -725,13 +784,16 @@ export function mountGame(root: HTMLElement, db: Database) {
       button.setAttribute('aria-pressed', String(soundEnabled()));
       play('click');
     });
-    root.querySelector('#brand-home')?.addEventListener('click', () => { if (phase === 'intro') toMenu('home', 'back'); else if (!leaving) toIntro('home'); });
-    const screen = root.querySelector<HTMLElement>('.menu-screen');
+    root.querySelector('#brand-home')?.addEventListener('click', () => { if (phase === 'intro') toMenu('home', 'back'); else toIntro('home'); });
+  }
+
+  function bind() {
+    const screen = root.querySelector<HTMLElement>('#main .menu-screen');
     if (screen) bindMenu(screen);
     root.querySelector('#next')?.addEventListener('click', () => {
       if (leaving) return; // mid-animation: this press does not advance, so it makes no sound
       play('paper');
-      leave('.stage-reading .slip', () => { if (position < 4) { position++; go('reading'); } else go('grouping'); });
+      leave('.stage-reading .slip', () => { if (position < 4) { position++; go('reading'); } else go('grouping', true); });
     });
     root.querySelectorAll<HTMLButtonElement>('.dye').forEach(button => {
       const i = Number(button.dataset.poem);
@@ -754,14 +816,14 @@ export function mountGame(root: HTMLElement, db: Database) {
       const { exact, correct, submitted } = scoreRound(cards, assignments());
       if (!tutorial) history.push({ cards, assignments: assignments(), exact, right: poemsInRightGroup(correct, submitted) });
       play(exact ? 'gyoku' : 'pluck');
-      go('results');
+      go('results', true);
     });
     root.querySelector('#start-after-tutorial')?.addEventListener('click', () => toIntro('start'));
     root.querySelector('#back-to-howto')?.addEventListener('click', () => toIntro('howto'));
     root.querySelector('#next-round')?.addEventListener('click', () => {
       if (round < settings.rounds - 1) { round++; startRound(); return; }
       play('begin');
-      go('summary');
+      go('summary', true);
     });
     root.querySelector('#replay-game')?.addEventListener('click', startGame);
     root.querySelector('#new-game')?.addEventListener('click', () => toIntro('home'));

@@ -131,7 +131,7 @@ describe('game', () => {
     expect(root.querySelector('.seed-line code')!.textContent).toBe('genji-game-1');
     button('#new-game').click();
     expect(root.querySelector('#start-menu')).not.toBeNull();
-    expect(root.querySelector('.bar')).toBeNull(); // home has no top bar
+    expect(root.querySelector('.in-game')).toBeNull(); // home shows no round or score
   });
 
   it('starts a fresh random game when the seed is left blank, and replays an entered one', () => {
@@ -308,14 +308,14 @@ describe('seed form', () => {
 
 describe('menus', () => {
   it('moves between home, How to Play, Credits and Start Game, with Back on each', () => {
-    expect(root.querySelector('.bar')).toBeNull();
-    expect(root.querySelector('.menu-top #sound-toggle')).not.toBeNull();
-    const header = root.querySelector('.menu-top');
+    expect(root.querySelector('.in-game')).toBeNull();
+    expect(root.querySelector('.top #sound-toggle')).not.toBeNull();
+    const header = root.querySelector('.top');
     expect(button('#brand-home').hasAttribute('inert')).toBe(true); // the large title is here
     expect(root.querySelector('footer')).toBeNull();
     button('#howto-button').click();
     expect(root.querySelector('.screen-howto .steps')).not.toBeNull();
-    expect(root.querySelector('.menu-top')).toBe(header); // the header stays, so nothing in it flickers
+    expect(root.querySelector('.top')).toBe(header); // the header stays, so nothing in it flickers
     expect(root.querySelectorAll('.menu-screen')).toHaveLength(1);
     expect(button('#brand-home').hasAttribute('inert')).toBe(false);
     button('#brand-home').click();
@@ -447,9 +447,15 @@ describe('customize', () => {
   });
 
   it('returns home from a game without reloading the page', () => {
+    const top = root.querySelector('.top');
     playSeed('genji-game-1');
+    expect(root.querySelector('.top')).toBe(top); // one bar for the menus and the game
+    expect(top!.classList.contains('in-game')).toBe(true);
     button('#brand-home').click();
     expect(root.querySelector('.screen-home')).not.toBeNull();
+    expect(root.querySelectorAll('main')).toHaveLength(1);
+    expect(top!.classList.contains('in-game')).toBe(false);
+    expect(root.querySelector('.where')!.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('plays a custom game of its own length, scored by points, and replays it the same', () => {
