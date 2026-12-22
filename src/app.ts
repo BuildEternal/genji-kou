@@ -49,11 +49,11 @@ const HELP_ICON = icon('<path d="M5.8 6.1a2.2 2.2 0 1 1 3.3 1.9c-.75.43-1.1.8-1.
 const SOUND_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke-width="1.2"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>`;
 
 const CREDITS = `<p class="credits-lead">A research prototype, made for a class project.</p>
-<h3>Poems</h3>
+<h2>Poems</h2>
 <p>The 795 waka of the <i>Tale of Genji</i>, with chapter texts and notes, from <a href="https://genji-monogatari.net/html/" target="_blank" rel="noopener noreferrer">Genji Monogatari no Sekai</a>.</p>
-<h3>English</h3>
+<h2>English</h2>
 <p>The English glosses of the poems and of their shared wording were drafted for this project with AI assistance and are not a published translation. No specialist has reviewed them, so the glosses, the groupings and the links between poems are all provisional.</p>
-<h3>Sounds</h3>
+<h2>Sounds</h2>
 <ul class="credit-list">
 <li><span class="credit-what">Wood Block</span><span><a href="https://freesound.org/s/205999/" target="_blank" rel="noopener noreferrer">Fischtrommel_<wbr>Muyu.mp3</a> by the_very_Real_Horst, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, trimmed and level-adjusted</span></li>
 <li><span class="credit-what">Paper</span><span><a href="https://freesound.org/s/181774/" target="_blank" rel="noopener noreferrer">rustling paper.wav</a> by keweldog, CC0</span></li>
@@ -61,12 +61,12 @@ const CREDITS = `<p class="credits-lead">A research prototype, made for a class 
 <li><span class="credit-what">Koto</span><span><a href="https://freesound.org/s/365215/" target="_blank" rel="noopener noreferrer">Japan_<wbr>Koto_<wbr>My_<wbr>Amateur_<wbr>Improv_<wbr>Session_<wbr>2.wav</a> by RutgerMuller, CC0</span></li>
 </ul>
 <p class="fine">All from Freesound.</p>
-<h3>Fonts</h3>
+<h2>Fonts</h2>
 <ul class="credit-list">
 <li><span class="credit-what">English</span><span><a href="https://github.com/productiontype/Newsreader" target="_blank" rel="noopener noreferrer">Newsreader</a> by Production Type, SIL Open Font License 1.1</span></li>
 <li><span class="credit-what">Japanese</span><span><a href="https://github.com/notofonts/noto-cjk" target="_blank" rel="noopener noreferrer">Noto Serif JP</a> by Google, SIL Open Font License 1.1</span></li>
 </ul>
-<h3>Artwork</h3>
+<h2>Artwork</h2>
 <p>The Genji-kō patterns, smoke and seals are drawn in code.</p>`;
 
 /** The five dye colors of the answer buttons, with a numeral mark so color is never the only cue. */
@@ -246,17 +246,17 @@ export function mountGame(root: HTMLElement, db: Database) {
 
     if (menu === 'howto') return screen('howto', `
         <h1 tabindex="-1">How to Play</h1>
-        <div class="menu-scroll"><p class="lead">In Genji-kō, guests smell five incenses and say which were the same, answering with one of fifty-two patterns named after chapters of the Tale. Here the incense is poetry.</p>
+        <div class="slip page howto"><div class="menu-scroll" tabindex="0" role="region" aria-label="How to Play"><p>In Genji-kō, guests smell five incenses and say which were the same, answering with one of fifty-two patterns named after chapters of the Tale. Here the incense is poetry.</p>
         <ol class="steps">
-          <li><strong>Listen</strong> Five poems arrive one by one. Poems that belong together come from one moment in the Tale and echo each other's wording or imagery. Some stand alone.</li>
-          <li><strong>Remember</strong> Each poem folds away once you move on. On Easy you can reopen them while grouping.</li>
-          <li><strong>Answer</strong> Color the five poems into groups to form the pattern. On Normal only an exact pattern earns a <span lang="ja">玉</span>; on Easy each poem in exactly the right group earns a point.</li>
-        </ol></div>
+          <li><h2>Listen</h2>Five poems arrive one by one. Poems that belong together come from one moment in the Tale and echo each other's wording or imagery. Some stand alone.</li>
+          <li><h2>Remember</h2>Each poem folds away once you move on. On Easy you can reopen them while grouping.</li>
+          <li><h2>Answer</h2>Color the five poems into groups to form the pattern. On Normal only an exact pattern earns a <span lang="ja">玉</span>; on Easy each poem in exactly the right group earns a point.</li>
+        </ol></div></div>
         <div class="actions"><button id="back" class="secondary" type="button">Back</button><button id="tutorial-button" class="primary" type="button">Practice Round</button></div>`);
 
     if (menu === 'credits') return screen('credits', `
         <h1 tabindex="-1">Credits</h1>
-        <div class="slip credits"><div class="menu-scroll" tabindex="0" role="region" aria-label="Credits">${CREDITS}</div></div>
+        <div class="slip page credits"><div class="menu-scroll" tabindex="0" role="region" aria-label="Credits">${CREDITS}</div></div>
         <div class="actions"><button id="back" class="secondary" type="button">Back</button></div>`);
 
     if (menu === 'start') return screen('start', `
