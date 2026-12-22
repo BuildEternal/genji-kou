@@ -11,23 +11,29 @@ the same moment in the Tale.
 1. The game draws from the **full collection** of 795 waka. Each poem is shown as a
    provisional English gloss with the Japanese original beneath it
    (`data/genji_glosses.json`).
-2. Choose **Easy** (reopen any poem while grouping) or **Normal** (each poem is gone
-   once you move on). An unscored **Practice Round** walks through the steps.
-3. A game is five rounds. Each round's shape comes from the real Genji-kō draw
+2. The home screen has **Start Game**, **How to Play** and **Credits**. Start Game lists
+   the presets: **Easy** (reopen any poem while grouping, scored by points) and **Normal**
+   (each poem is gone once you move on, scored by 玉). Pick one and select **Begin**, or
+   **Customize** to change the number of rounds (1 to 10), rereading, scoring and the
+   seed. How to Play explains the game and holds the unscored **Practice Round**.
+3. A game is five rounds unless customized. Each round's shape comes from the real Genji-kō draw
    (25 packets, 5 drawn; `src/genjikou.ts`), so every one of the 52 patterns appears
    with its real odds. Read each poem and select **Next Poem**. There is no timer.
 4. Color the five poem buttons into groups. Positions count from the right, as in the
    traditional diagrams, and the Genji-kō pattern draws itself as you go.
-5. Only an exact pattern earns a 玉. The reveal shows your pattern and the true one,
+5. With 玉 scoring, only an exact pattern earns a 玉. With points scoring (the rule from
+   the Genji-kō workshop that inspired the game), each poem in exactly the right group
+   earns a point, up to 5 a round. The reveal shows your pattern and the true one,
    the poems, the wording that links them (in Japanese with a provisional English
-   rendering, and marked inside the poems), notes, and source links. After five rounds
-   a final record shows your 玉 count.
+   rendering, and marked inside the poems), notes, and source links. After the last round
+   a final record shows your 玉 count or your points.
 
 Every game has a **seed** of six characters (for example `4f7k2q`), shown with a Copy
-button after each round and on the final record. **Replay a Game** on the title screen
-takes a seed and plays the same five rounds again, on either difficulty.
+button after each round and on the final record. Typing it into the seed field in
+**Customize** plays the same rounds again; **Replay** on the final record replays the same
+seed with the same settings.
 
-Sound is on by default and can be turned off from the header; the choice is remembered.
+Sound is on by default and can be turned off with the speaker button; the choice is remembered.
 Sound and font credits are in `ASSETS.md` and the in-game **Credits**. The page icon is
 the 真木柱 pattern, drawn in code in `index.html`.
 
