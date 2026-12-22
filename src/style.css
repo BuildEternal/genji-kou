@@ -444,7 +444,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
   .answer-board { margin-top: .8rem; padding: .8rem .8rem .7rem; }
   .live-pattern .genjikou { width: 5.5rem; }
   .live-name { min-height: 3.1rem; margin: .3rem 0 .5rem; }
-  .reread-row { margin-top: .5rem; }
+  .reread-row { margin-top: .5rem; gap: .3rem; }
   .reread { min-height: 2.2rem; margin: 0; padding: .2rem .35rem; }
 }
 
