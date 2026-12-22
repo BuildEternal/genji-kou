@@ -39,6 +39,8 @@ export function switchPreset(settings: Settings, from: Preset, to: Preset): Sett
 const clampRounds = (n: number) => Math.min(MAX_ROUNDS, Math.max(MIN_ROUNDS, Math.round(n)));
 // Code-drawn circular arrow for the reset buttons in Customize.
 const RESET_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>`;
+// The title, one element for each kanji, so that moveTitle can carry each on its own.
+const TITLE = '<span>源</span><span>氏</span><span>香</span>';
 // Small icons for the Customize controls, drawn so that they sit exactly in the middle of their buttons.
 const icon = (paths: string, size = 16) => `<svg viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
 const MINUS_ICON = icon('<path d="M3.5 8h9"/>');
@@ -216,7 +218,7 @@ export function mountGame(root: HTMLElement, db: Database) {
     popup = null; // a full render never keeps a popup; popups open on top without re-rendering
     // Home has no bar, only the floating sound button. On its menus the title sits small in the
     // corner, exactly where the game's bar puts it, so it stays still when a game begins.
-    const brand = `<button class="brand" id="brand-home" type="button" aria-label="Genji-kō home"${phase === 'intro' && menu === 'home' ? ' inert' : ''}><span class="brand-ja" lang="ja">源氏香</span><span class="brand-en">Genji-kō</span></button>`;
+    const brand = `<button class="brand" id="brand-home" type="button" aria-label="Genji-kō home"${phase === 'intro' && menu === 'home' ? ' inert' : ''}><span class="brand-ja" lang="ja">${TITLE}</span><span class="brand-en">Genji-kō</span></button>`;
     root.innerHTML = phase === 'intro'
       ? `<header class="menu-top${menu === 'home' ? ' at-home' : ''}">${brand}${soundButton()}</header><main id="main" class="stage stage-intro" tabindex="-1">${menuScreen()}</main>`
       : `<header class="bar">
@@ -236,7 +238,7 @@ export function mountGame(root: HTMLElement, db: Database) {
     const screen = (name: string, body: string) => `<section class="menu-screen screen-${name}${enter ? ` enter-${enter}` : ''}">${body}</section>`;
     if (menu === 'home') return screen('home', `
         <div class="smoke" aria-hidden="true"><span></span><span></span><span></span></div>
-        <h1 tabindex="-1"><span class="title-ja" lang="ja">源氏香</span><span class="title-en">Genji-kō</span></h1>
+        <h1 tabindex="-1"><span class="title-ja" lang="ja">${TITLE}</span><span class="title-en">Genji-kō</span></h1>
         <p class="tagline">795 Waka from the <i>Tale of Genji</i></p>
         <nav class="menu-buttons" aria-label="Main menu">
           <button id="start-menu" class="primary" type="button">Start Game</button>
@@ -504,30 +506,82 @@ export function mountGame(root: HTMLElement, db: Database) {
     });
   }
 
-  // Carry the title between its large place on home and its small place in the corner: redraw,
-  // then animate the new title from where and how large the old one was.
+  // Carry the title between its large place on home and its small place in the corner: redraw, then
+  // fly copies of the kanji from the old place to the new one while the real title waits, hidden.
+  // The browser redraws moving text on whole pixels, which jitters, so each copy is a layer that is
+  // only moved and scaled, as a picture. One picture cannot be sharp from large to small, so each
+  // kanji has a few, drawn at sizes in between, and the flight fades from one to the next.
+  let landTitle: (() => void) | null = null; // ends the flight now under way
   function moveTitle(redraw: () => void) {
-    const title = () => root.querySelector<HTMLElement>('.menu-screen:not(.leaving) .title-ja') ?? root.querySelector<HTMLElement>('.brand-ja');
-    const measure = (el: HTMLElement) => {
-      const { left, top, height } = el.getBoundingClientRect();
-      const { fontSize, letterSpacing } = getComputedStyle(el);
-      return { x: left, y: top + height / 2, size: parseFloat(fontSize), spacing: parseFloat(letterSpacing) / parseFloat(fontSize) };
+    const measure = () => {
+      const title = root.querySelector<HTMLElement>('.menu-screen:not(.leaving) .title-ja') ?? root.querySelector<HTMLElement>('.brand-ja');
+      if (!title) return null;
+      const kanji = [...title.children].map(el => {
+        const { left, top, height } = el.getBoundingClientRect();
+        return { text: el.textContent!, x: left, y: Math.round(top) + height / 2 }; // resting text sits on whole pixels vertically
+      });
+      const style = getComputedStyle(title);
+      const size = parseFloat(style.fontSize);
+      return { title, size, line: parseFloat(style.lineHeight) / size, kanji };
     };
-    const old = title();
-    const from = old && motionAllowed() ? measure(old) : null;
-    if (from) from.y = Math.max(from.y, -from.size); // a page scrolled far down: come in from just above the window
+    landTitle?.();
+    const from = motionAllowed() ? measure() : null;
     redraw();
-    const now = title();
-    if (!from || !now?.animate) return;
-    const { size, spacing } = measure(now);
-    if (size === from.size) return; // between two menus it does not move
-    now.style.letterSpacing = `${from.spacing}em`;
-    const start = measure(now);
-    now.style.letterSpacing = '';
-    now.animate([
-      { transformOrigin: '0 50%', transform: `translate(${from.x - start.x}px, ${from.y - start.y}px) scale(${from.size / size})`, letterSpacing: `${from.spacing}em` },
-      { transformOrigin: '0 50%', transform: 'none', letterSpacing: `${spacing}em` },
-    ], { duration: 520, easing: 'cubic-bezier(.25, .5, .2, 1)' });
+    const to = from && measure();
+    if (!to || to.size === from.size || !to.title.animate) return; // between two menus it does not move
+    const above = Math.max(0, -from.size - from.kanji[0].y); // a page scrolled far down: come in from just above the window
+
+    const large = Math.max(from.size, to.size), small = Math.min(from.size, to.size);
+    const steps = Math.ceil(Math.log(large / small) / Math.log(2.2));
+    const sizes = Array.from({ length: steps + 1 }, (_, i) => large * (small / large) ** (i / steps));
+    const progressAt = (size: number) => Math.min(1, Math.max(0, (size - from.size) / (to.size - from.size)));
+    const flight = document.createElement('div');
+    flight.className = 'title-flight';
+    flight.lang = 'ja';
+    flight.setAttribute('aria-hidden', 'true');
+    root.append(flight);
+    const animations: Animation[] = [];
+    const timing = { duration: 560, easing: 'cubic-bezier(.3, .15, .15, 1)', fill: 'both' } as const;
+    sizes.forEach((size, i) => to.kanji.forEach((end, k) => {
+      const start = from.kanji[k];
+      const copy = document.createElement('span');
+      copy.textContent = end.text;
+      // The same line height as the title it stands in for, so that its text is rounded the same way.
+      const line = i === 0 ? (from.size > to.size ? from : to).line : 1;
+      copy.style.fontSize = `${size}px`;
+      copy.style.lineHeight = String(line);
+      if (i === 0) copy.className = 'large';
+      flight.append(copy);
+      // The picture shows from where it takes over from the next larger one to where the next smaller
+      // one, which lies on top, has fully faded in. Outside that it is clear and need not move.
+      const appear = i === 0 ? null : [size * 1.5, size * 1.1].map(progressAt);
+      const vanish = i === steps ? null : progressAt(sizes[i + 1] * 1.1);
+      const forward = to.size < from.size;
+      const first = forward ? appear?.[0] ?? 0 : vanish ?? 0;
+      const last = forward ? vanish ?? 1 : appear?.[0] ?? 1;
+      const place = (p: number) => {
+        const now = from.size + (to.size - from.size) * p;
+        const x = start.x + (end.x - start.x) * p, y = start.y + above + (end.y - start.y - above) * p;
+        return `translate(${x}px, ${y - now * line / 2}px) scale(${now / size})`;
+      };
+      const move: Keyframe[] = [{ offset: 0, transform: place(first) }, { offset: first, transform: place(first) }, { offset: last, transform: place(last) }, { offset: 1, transform: place(last) }];
+      const fade: Keyframe[] = [];
+      if (appear) fade.push({ offset: appear[0], opacity: 0 }, { offset: appear[1], opacity: 1 });
+      if (vanish !== null) fade.push({ offset: vanish, opacity: 1 }, { offset: vanish, opacity: 0 });
+      if (!forward) fade.reverse();
+      if (fade.length) fade.unshift({ offset: 0, opacity: fade[0].opacity }), fade.push({ offset: 1, opacity: fade.at(-1)!.opacity });
+      animations.push(copy.animate(move, timing));
+      if (fade.length) animations.push(copy.animate(fade, timing));
+    }));
+    to.title.classList.add('in-flight');
+    landTitle = () => {
+      landTitle = null;
+      animations.forEach(animation => animation.cancel());
+      flight.remove();
+      to.title.classList.remove('in-flight');
+    };
+    const land = landTitle;
+    animations[0].onfinish = () => { if (landTitle === land) land(); };
   }
 
   // From a game back to the menus.

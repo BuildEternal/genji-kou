@@ -118,9 +118,13 @@ button.primary, button.secondary, .reread { text-box: trim-both cap alphabetic; 
 button.brand { min-height: 0; padding: 0; background: none; border: 0; border-radius: 2px; font-family: var(--serif); font-weight: 400; cursor: pointer; }
 .brand > * { flex: none; }
 .brand-ja, .title-ja { white-space: nowrap; }
+.brand-ja > span, .title-ja > span { display: inline-block; }
+.in-flight { visibility: hidden; }
+.title-flight { position: fixed; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; font-family: var(--mincho); line-height: 1; color: var(--text); }
+.title-flight span { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform, opacity; }
 /* The corner title. On home it is hidden there: the kanji travel to the middle (moveTitle in app.ts)
    while the romaji beside them fades. Between two menus neither changes. */
-.menu-top .brand-en { transition: opacity .25s ease .28s; }
+.menu-top .brand-en { transition: opacity .25s ease .42s; } /* once the kanji have nearly landed */
 .menu-top.at-home .brand-en { opacity: 0; transition: opacity .12s ease; }
 .menu-top.at-home .brand-ja { visibility: hidden; }
 main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; padding: 4.3rem 0 max(1.5rem, env(safe-area-inset-bottom)); }
@@ -154,7 +158,8 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 @keyframes screen-out-back { to { opacity: 0; transform: translateX(1.5rem); } }
 
 .screen-home h1 { margin: 0 0 .75rem; display: grid; justify-items: center; gap: .4rem; font-size: inherit; }
-.title-ja { font-size: clamp(3.5rem, 11vw, 6.5rem); letter-spacing: .3em; margin-right: -.3em; line-height: 1.1; text-shadow: 0 0 40px rgba(200, 163, 90, .25); }
+.title-ja { font-size: clamp(3.5rem, 11vw, 6.5rem); letter-spacing: .3em; margin-right: -.3em; line-height: 1.1; }
+.title-ja, .title-flight .large { text-shadow: 0 0 40px rgba(200, 163, 90, .25); }
 .title-en { font-size: .95rem; letter-spacing: .6em; margin-right: -.6em; text-transform: uppercase; color: var(--gold); }
 .tagline { margin: 0 0 2.25rem; font-size: .95rem; color: var(--text-soft); }
 .menu-buttons { display: grid; gap: .8rem; width: min(16rem, 100%); }
