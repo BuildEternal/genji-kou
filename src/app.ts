@@ -20,7 +20,7 @@ export const ROUNDS_PER_GAME = 5;
 export const MIN_ROUNDS = 1;
 export const MAX_ROUNDS = 10;
 export const PRESETS: Record<Preset, { name: string; text: string[]; settings: Settings }> = {
-  easy: { name: 'Easy', text: ['Reopen any poem while you group them.', 'Earn a point for each poem in exactly the right group.'], settings: { rounds: ROUNDS_PER_GAME, reread: true, scoring: 'points' } },
+  easy: { name: 'Easy', text: ['Reopen any poem while you group them.', 'Each correctly grouped poem earns a point.'], settings: { rounds: ROUNDS_PER_GAME, reread: true, scoring: 'points' } },
   normal: { name: 'Normal', text: ['Each poem is gone once you move on.', 'Only an exact pattern earns a <span lang="ja">玉</span>.'], settings: { rounds: ROUNDS_PER_GAME, reread: false, scoring: 'gyoku' } },
 };
 const SETTING_KEYS = ['rounds', 'reread', 'scoring'] as const;

@@ -172,7 +172,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 .credits .menu-scroll > :first-child { margin-top: 0; }
 
 /* Start Game: the presets in a column; pick one, then Begin or Customize. */
-.modes { border: 0; padding: 0; margin: 0; display: grid; gap: .75rem; width: min(30rem, 100%); }
+.modes { border: 0; padding: 0; margin: 0; display: grid; grid-auto-rows: 1fr; gap: .75rem; width: min(30rem, 100%); } /* always the same height as each other */
 .screen-start .actions { width: min(30rem, 100%); flex-wrap: nowrap; }
 .screen-start .actions button { min-width: 0; flex: 1 1 0; padding-inline: .5rem; } /* together exactly as wide as the modes */
 .mode { position: relative; display: grid; align-content: start; gap: .2rem; padding: 1rem 1.25rem; text-align: left; border: 1px solid rgba(200, 163, 90, .25); border-radius: 2px; cursor: pointer; transition: border-color .2s, background .2s; }
@@ -278,6 +278,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
   .tagline { margin-bottom: 1.25rem; }
   .menu-buttons { grid-template-columns: repeat(3, 1fr); width: min(36rem, 100%); }
   .modes { grid-template-columns: 1fr 1fr; width: 100%; }
+  .mode { padding-inline: 1rem; }
   .screen-start .actions { width: 100%; }
 }
 .seed-line code { margin: 0 .35rem; }
