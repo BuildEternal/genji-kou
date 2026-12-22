@@ -309,11 +309,13 @@ describe('seed form', () => {
 describe('menus', () => {
   it('moves between home, How to Play, Credits and Start Game, with Back on each', () => {
     expect(root.querySelector('.bar')).toBeNull();
-    expect(root.querySelector('#sound-toggle.floating')).not.toBeNull();
+    expect(root.querySelector('.menu-top #sound-toggle')).not.toBeNull();
+    expect(root.querySelector('.brand')).toBeNull(); // the large title is here
     expect(root.querySelector('footer')).toBeNull();
     button('#howto-button').click();
     expect(root.querySelector('.screen-howto .steps')).not.toBeNull();
-    button('#back').click();
+    expect(root.querySelector('.brand')!.textContent).toContain('源氏香');
+    button('#brand-home').click();
     expect(root.querySelector('.screen-home')).not.toBeNull();
     button('#start-menu').click();
     expect(root.querySelectorAll('.screen-start input[name="mode"]')).toHaveLength(2);
@@ -375,6 +377,27 @@ describe('customize', () => {
     expect(root.querySelector<HTMLInputElement>('#seed')!.value).toBe('');
   });
 
+  it('updates in place and opens one explainer at a time', () => {
+    openStart();
+    button('#customize').click();
+    const form = root.querySelector('#custom-form');
+    const markup = () => [...root.querySelectorAll('.row')].map(row => row.querySelector('.field')!.textContent);
+    const before = markup();
+    root.querySelector<HTMLInputElement>('input[name="scoring"][value="points"]')!.click();
+    expect(root.querySelector('#custom-form')).toBe(form); // not redrawn
+    expect(markup()).toEqual(before);
+    const open = () => [...root.querySelectorAll('.help-button[aria-expanded="true"]')].map(el => el.getAttribute('aria-label'));
+    button('.help-button[aria-label="About Scoring"]').click();
+    expect(open()).toEqual(['About Scoring']);
+    button('.help-button[aria-label="About Game Seed"]').click();
+    expect(open()).toEqual(['About Game Seed']);
+    button('.help-button[aria-label="About Game Seed"]').click();
+    expect(open()).toEqual([]);
+    button('.help-button[aria-label="About Preset"]').click();
+    form!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(open()).toEqual([]);
+  });
+
   it('keeps rounds between 1 and 10', () => {
     openStart();
     button('#customize').click();
@@ -417,12 +440,12 @@ describe('customize', () => {
       total += poemsInRightGroup(right, labels);
       answer(labels);
       button('#submit-answer').click();
-      expect(root.querySelector('.round-points')!.textContent).toBe(`+${poemsInRightGroup(right, labels)} point${poemsInRightGroup(right, labels) === 1 ? '' : 's'}`);
+      expect(root.querySelector('.round-points')!.textContent).toBe(`+${poemsInRightGroup(right, labels)} Point${poemsInRightGroup(right, labels) === 1 ? '' : 's'}`);
       expect(root.textContent).not.toContain('does not change your score');
-      expect(root.querySelector('.where')!.textContent).toContain(`${total} point`);
+      expect(root.querySelector('.where')!.textContent).toContain(`${total} Point`);
       button('#next-round').click();
     }
-    expect(root.querySelector('h1')!.textContent).toContain(`${total} of 10 points`);
+    expect(root.querySelector('h1')!.textContent).toContain(`${total} of 10 Points`);
     expect(root.querySelectorAll('.record-rounds li')).toHaveLength(2);
     expect(root.querySelectorAll('.record-rounds .seal')).toHaveLength(1);
     button('#replay-game').click();
@@ -434,7 +457,7 @@ describe('customize', () => {
     openStart('easy');
     button('#start-button').click();
     expect(root.querySelector('.where')!.textContent).toContain('Easy');
-    expect(root.querySelector('.where')!.textContent).toContain('0 points');
+    expect(root.querySelector('.where')!.textContent).toContain('0 Points');
   });
 });
 

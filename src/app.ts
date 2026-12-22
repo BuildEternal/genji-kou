@@ -49,9 +49,9 @@ const CREDITS = `<p class="credits-lead">A research prototype, made for a class 
 <p>The English glosses of the poems and of their shared wording were drafted for this project with AI assistance and are not a published translation. No specialist has reviewed them, so the glosses, the groupings and the links between poems are all provisional.</p>
 <h3>Sounds</h3>
 <ul class="credit-list">
-<li><span class="credit-what">Wood block</span><span><a href="https://freesound.org/s/205999/" target="_blank" rel="noopener noreferrer">Fischtrommel_<wbr>Muyu.mp3</a> by the_very_Real_Horst, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, trimmed and level-adjusted</span></li>
+<li><span class="credit-what">Wood Block</span><span><a href="https://freesound.org/s/205999/" target="_blank" rel="noopener noreferrer">Fischtrommel_<wbr>Muyu.mp3</a> by the_very_Real_Horst, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, trimmed and level-adjusted</span></li>
 <li><span class="credit-what">Paper</span><span><a href="https://freesound.org/s/181774/" target="_blank" rel="noopener noreferrer">rustling paper.wav</a> by keweldog, CC0</span></li>
-<li><span class="credit-what">Singing bowls</span><span><a href="https://freesound.org/s/116315/" target="_blank" rel="noopener noreferrer">Big Singing Bowl</a> by Garuda1982 and <a href="https://freesound.org/s/365416/" target="_blank" rel="noopener noreferrer">Tibetan_<wbr>Singing_<wbr>Bowls_<wbr>Improv.wav</a> by RutgerMuller, CC0</span></li>
+<li><span class="credit-what">Singing Bowls</span><span><a href="https://freesound.org/s/116315/" target="_blank" rel="noopener noreferrer">Big Singing Bowl</a> by Garuda1982 and <a href="https://freesound.org/s/365416/" target="_blank" rel="noopener noreferrer">Tibetan_<wbr>Singing_<wbr>Bowls_<wbr>Improv.wav</a> by RutgerMuller, CC0</span></li>
 <li><span class="credit-what">Koto</span><span><a href="https://freesound.org/s/365215/" target="_blank" rel="noopener noreferrer">Japan_<wbr>Koto_<wbr>My_<wbr>Amateur_<wbr>Improv_<wbr>Session_<wbr>2.wav</a> by RutgerMuller, CC0</span></li>
 </ul>
 <p class="fine">All from Freesound.</p>
@@ -171,10 +171,10 @@ export function mountGame(root: HTMLElement, db: Database) {
   const complete = () => colors.every(c => c !== null);
   const gyoku = () => history.filter(record => record.exact).length;
   const points = () => history.reduce((sum, record) => sum + record.right, 0);
-  const pointWord = (n: number) => `${n} point${n === 1 ? '' : 's'}`;
+  const pointWord = (n: number) => `${n} Point${n === 1 ? '' : 's'}`;
   const scoreLabel = () => settings.scoring === 'points' ? pointWord(points()) : `${gyoku()} <span lang="ja">玉</span>`;
   const gameName = () => { const p = presetOf(settings); return p ? PRESETS[p].name : 'Custom'; };
-  const roundLabel = () => tutorial ? 'Practice' : phase === 'summary' ? 'Evening complete' : `Round ${round + 1} of ${settings.rounds}`;
+  const roundLabel = () => tutorial ? 'Practice' : phase === 'summary' ? 'Evening Complete' : `Round ${round + 1} of ${settings.rounds}`;
   const tip = (text: string) => tutorial ? `<aside class="tip"><span class="tip-mark">Practice</span> ${text}</aside>` : '';
 
   // Japanese in its five verse units. Split after parsing the markup: a label such as
@@ -204,15 +204,18 @@ export function mountGame(root: HTMLElement, db: Database) {
       `<span class="keep word"><span class="hook" lang="ja">${escape(word.ja)}</span> <span class="hook-en">${escape(word.en)}</span>${i < all.length - 1 ? '<span class="sep"> ·</span>' : ''}</span>`).join(' ')}</p></div>`;
   const patternName = (p: GenjiPattern) => `<span class="pname"><span class="keep" lang="ja">${p.ja}</span> <span class="romaji keep">${escape(p.romaji)}</span></span><span class="pgloss">${keepText(`${p.english} · Chapter ${p.chapter}`)}</span>`;
 
-  const soundButton = (extra = '') => `<button id="sound-toggle" class="icon-button sound${extra}" type="button" aria-pressed="${soundEnabled()}" aria-label="Sound" title="${soundEnabled() ? 'Sound on' : 'Sound off'}">${SOUND_ICON}</button>`;
+  const soundButton = () => `<button id="sound-toggle" class="icon-button sound" type="button" aria-pressed="${soundEnabled()}" aria-label="Sound" title="${soundEnabled() ? 'Sound On' : 'Sound Off'}">${SOUND_ICON}</button>`;
 
   function render(focus = true) {
     popup = null; // a full render never keeps a popup; popups open on top without re-rendering
-    // Home and its menus have no bar: the title is the brand, and the sound button floats in a corner.
+    // Home has no bar, only the floating sound button. On its menus the title sits small in the
+    // corner, exactly where the game's bar puts it, so it stays still when a game begins.
+    const brand = '<span class="brand-ja" lang="ja">源氏香</span><span class="brand-en">Genji-kō</span>';
+    const arriving = enter === 'forward' && menu !== 'custom'; // from home: the title is on its way here
     root.innerHTML = phase === 'intro'
-      ? `${soundButton(' floating')}<main id="main" class="stage stage-intro" tabindex="-1">${menuScreen()}</main>`
+      ? `<header class="menu-top${arriving ? ' arriving' : ''}">${menu === 'home' ? '' : `<button class="brand" id="brand-home" type="button" aria-label="Genji-kō home">${brand}</button>`}${soundButton()}</header><main id="main" class="stage stage-intro" tabindex="-1">${menuScreen()}</main>`
       : `<header class="bar">
-        <a class="brand" href="./" aria-label="Genji-kō home"><span lang="ja">源氏香</span><span class="brand-en">Genji-kō</span></a>
+        <a class="brand" href="./" aria-label="Genji-kō home">${brand}</a>
         <span class="where">${keep([escape(roundLabel()), gameName(), ...(tutorial ? [] : [scoreLabel()])])}</span>
         ${soundButton()}
       </header>
@@ -229,7 +232,7 @@ export function mountGame(root: HTMLElement, db: Database) {
     if (menu === 'home') return screen('home', `
         <div class="smoke" aria-hidden="true"><span></span><span></span><span></span></div>
         <h1 tabindex="-1"><span class="title-ja" lang="ja">源氏香</span><span class="title-en">Genji-kō</span></h1>
-        <p class="tagline">795 waka from the <i>Tale of Genji</i></p>
+        <p class="tagline">795 Waka from the <i>Tale of Genji</i></p>
         <nav class="menu-buttons" aria-label="Main menu">
           <button id="start-menu" class="primary" type="button">Start Game</button>
           <button id="howto-button" class="secondary" type="button">How to Play</button>
@@ -238,53 +241,47 @@ export function mountGame(root: HTMLElement, db: Database) {
 
     if (menu === 'howto') return screen('howto', `
         <h1 tabindex="-1">How to Play</h1>
-        <p class="lead">In Genji-kō, guests smell five incenses and say which were the same, answering with one of fifty-two patterns named after chapters of the Tale. Here the incense is poetry.</p>
+        <div class="menu-scroll"><p class="lead">In Genji-kō, guests smell five incenses and say which were the same, answering with one of fifty-two patterns named after chapters of the Tale. Here the incense is poetry.</p>
         <ol class="steps">
           <li><strong>Listen</strong> Five poems arrive one by one. Poems that belong together come from one moment in the Tale and echo each other's wording or imagery. Some stand alone.</li>
           <li><strong>Remember</strong> Each poem folds away once you move on. On Easy you can reopen them while grouping.</li>
           <li><strong>Answer</strong> Color the five poems into groups to form the pattern. On Normal only an exact pattern earns a <span lang="ja">玉</span>; on Easy each poem in exactly the right group earns a point.</li>
-        </ol>
-        <p class="fine">The Practice Round walks through one round step by step, and is not scored.</p>
+        </ol></div>
         <div class="actions"><button id="back" class="secondary" type="button">Back</button><button id="tutorial-button" class="primary" type="button">Practice Round</button></div>`);
 
     if (menu === 'credits') return screen('credits', `
-        <div class="slip credits"><h1 tabindex="-1">Credits</h1>${CREDITS}</div>
+        <h1 tabindex="-1">Credits</h1>
+        <div class="slip credits"><div class="menu-scroll" tabindex="0" role="region" aria-label="Credits">${CREDITS}</div></div>
         <div class="actions"><button id="back" class="secondary" type="button">Back</button></div>`);
 
     if (menu === 'start') return screen('start', `
         <h1 tabindex="-1">Start Game</h1>
-        <fieldset class="modes"><legend class="sr-only">Game mode</legend>${(Object.keys(PRESETS) as Preset[]).map(key =>
+        <fieldset class="modes menu-scroll"><legend class="sr-only">Game Mode</legend>${(Object.keys(PRESETS) as Preset[]).map(key =>
           `<label class="mode${key === preset ? ' chosen' : ''}"><input type="radio" name="mode" value="${key}" ${key === preset ? 'checked' : ''}><strong>${PRESETS[key].name}</strong><span>${PRESETS[key].text}</span></label>`).join('')}</fieldset>
         <div class="actions"><button id="back" class="secondary" type="button">Back</button><button id="customize" class="secondary" type="button">Customize</button><button id="start-button" class="primary" type="button">Begin</button></div>`);
 
-    // Customize: every value starts at the chosen preset's; a reset button appears beside any value changed from it.
-    const base = PRESETS[draftPreset].settings;
-    const reset = (key: string, changed: boolean, label: string) =>
-      `<button type="button" class="reset" data-reset="${key}" aria-label="Reset ${label} to ${PRESETS[draftPreset].name}" title="Reset to ${PRESETS[draftPreset].name}"${changed ? '' : ' hidden'}>${RESET_ICON}</button>`;
+    // Customize: every value starts at the chosen preset's. Built once; syncCustomize then updates
+    // it in place, so nothing on the screen moves or redraws when a value changes.
+    const row = (key: string, label: string, control: string, help = '') => `<div class="row" data-row="${key}">
+            <span class="field"><span id="${key}-label">${label}</span>${help ? `<span class="help"><button type="button" class="help-button" aria-label="About ${label}" aria-expanded="false" aria-describedby="${key}-help">?</button><span class="help-tip" id="${key}-help" role="tooltip">${help}</span></span>` : ''}</span>
+            <span class="control">${control}</span>
+            ${key === 'preset' ? '' : `<button type="button" class="reset" data-reset="${key}">${RESET_ICON}</button>`}
+          </div>`;
     return screen('custom', `
         <h1 tabindex="-1">Customize</h1>
-        <form class="slip custom-form" id="custom-form" autocomplete="off">
-          <label class="field" for="preset"><span class="field-name">Preset<small>The values to start from</small></span></label>
-          <span class="control"><select id="preset">${(Object.keys(PRESETS) as Preset[]).map(key => `<option value="${key}"${key === draftPreset ? ' selected' : ''}>${PRESETS[key].name}</option>`).join('')}</select></span><span class="reset-slot"></span>
-
-          <span class="field" id="rounds-label"><span class="field-name">Rounds</span></span>
-          <span class="control stepper" role="group" aria-labelledby="rounds-label"><button type="button" id="rounds-less" aria-label="Fewer rounds"${draft.rounds <= MIN_ROUNDS ? ' disabled' : ''}>−</button><output id="rounds" aria-live="polite">${draft.rounds}</output><button type="button" id="rounds-more" aria-label="More rounds"${draft.rounds >= MAX_ROUNDS ? ' disabled' : ''}>+</button></span>
-          <span class="reset-slot">${reset('rounds', draft.rounds !== base.rounds, 'rounds')}</span>
-
-          <label class="field" for="reread"><span class="field-name">Reopen poems while grouping<small>Reread any poem before you answer</small></span></label>
-          <span class="control"><input type="checkbox" role="switch" id="reread" class="switch"${draft.reread ? ' checked' : ''}></span>
-          <span class="reset-slot">${reset('reread', draft.reread !== base.reread, 'rereading')}</span>
-
-          <span class="field" id="scoring-label"><span class="field-name">Scoring<small>${draft.scoring === 'points' ? 'A point for each poem in exactly the right group' : 'A <span lang="ja">玉</span> only for an exact pattern'}</small></span></span>
-          <span class="control segmented" role="radiogroup" aria-labelledby="scoring-label">${(['gyoku', 'points'] as const).map(value =>
-            `<label><input type="radio" name="scoring" value="${value}"${draft.scoring === value ? ' checked' : ''}><span>${value === 'gyoku' ? 'Exact <span lang="ja">玉</span>' : 'Points'}</span></label>`).join('')}</span>
-          <span class="reset-slot">${reset('scoring', draft.scoring !== base.scoring, 'scoring')}</span>
-
-          <label class="field" for="seed"><span class="field-name">Game seed<small>Optional. Enter one to replay a game</small></span></label>
-          <span class="control"><input id="seed" maxlength="100" placeholder="Random" spellcheck="false" autocapitalize="off" value="${escape(draftSeed)}"></span>
-          <span class="reset-slot">${reset('seed', draftSeed !== '', 'the seed')}</span>
-        </form>
-        <div class="actions"><button id="back" class="secondary" type="button">Back</button><button id="custom-begin" class="primary" type="button" form="custom-form">Begin</button></div>`);
+        <form class="slip custom-form" id="custom-form" autocomplete="off"><div class="menu-scroll">
+          ${row('preset', 'Preset', `<select id="preset" aria-labelledby="preset-label">${(Object.keys(PRESETS) as Preset[]).map(key => `<option value="${key}">${PRESETS[key].name}</option>`).join('')}</select>`,
+            'The mode these options start from. If you switch, options you have changed stay as you set them.')}
+          ${row('rounds', 'Rounds', '<span class="stepper" role="group" aria-labelledby="rounds-label"><button type="button" id="rounds-less" aria-label="Fewer Rounds">−</button><output id="rounds"></output><button type="button" id="rounds-more" aria-label="More Rounds">+</button></span>')}
+          ${row('reread', 'Reopen Poems', '<input type="checkbox" role="switch" id="reread" class="switch" aria-labelledby="reread-label">',
+            'When this is on, you can reread any poem while you group them. When it is off, each poem is gone once you move on.')}
+          ${row('scoring', 'Scoring', `<span class="segmented" role="radiogroup" aria-labelledby="scoring-label">${(['gyoku', 'points'] as const).map(value =>
+            `<label><input type="radio" name="scoring" value="${value}"><span>${value === 'gyoku' ? 'Exact <span lang="ja">玉</span>' : 'Points'}</span></label>`).join('')}</span>`,
+            'Exact gives one <span lang="ja">玉</span> a round, only for the whole pattern. Points gives a point for each poem in exactly the right group, up to five a round.')}
+          ${row('seed', 'Game Seed', '<input id="seed" aria-labelledby="seed-label" maxlength="100" placeholder="Random" spellcheck="false" autocapitalize="off">',
+            'Every game shows its seed. Enter one here to play the same poems again, or leave it blank for a new game.')}
+        </div></form>
+        <div class="actions"><button id="back" class="secondary" type="button">Back</button><button id="custom-begin" class="primary" type="button">Begin</button></div>`);
   }
 
   function content(): string {
@@ -322,7 +319,7 @@ export function mountGame(root: HTMLElement, db: Database) {
         <div class="record">
           <p class="record-head"><span lang="ja">香之記</span><span class="record-en">Record of the Incense</span></p>
           ${settings.scoring === 'points' ? `
-          <h1 tabindex="-1">${points()} <em>of ${5 * settings.rounds} points</em></h1>
+          <h1 tabindex="-1">${points()} <em>of ${5 * settings.rounds} Points</em></h1>
           <p class="lead">${points() === 5 * settings.rounds ? 'Every poem placed. A perfect evening.' : 'Each point is a poem placed in exactly the right group. A <span lang="ja">玉</span> marks a pattern named exactly.'}</p>` : `
           <h1 tabindex="-1">${gyoku()} <span lang="ja">玉</span> <em>of ${settings.rounds}</em></h1>
           <p class="lead">${gyoku() === settings.rounds ? 'Every pattern named. A perfect evening.' : gyoku() ? 'Each <span lang="ja">玉</span> is a pattern named exactly.' : 'No <span lang="ja">玉</span> tonight. The patterns grow easier to hear with practice.'}</p>`}
@@ -451,11 +448,11 @@ export function mountGame(root: HTMLElement, db: Database) {
 
   // Play a short exit animation on the matched elements, then continue. Skipped where motion
   // is reduced or unsupported, so the change is immediate there (and in tests).
+  const motionAllowed = () => typeof window.matchMedia === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let leaving = false;
   function leave(selector: string, then: () => void) {
     const els = [...root.querySelectorAll<HTMLElement>(selector)];
-    const motion = typeof window.matchMedia === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!motion || els.length === 0) { then(); return; }
+    if (!motionAllowed() || els.length === 0) { then(); return; }
     if (leaving) return;
     leaving = true;
     els.forEach(el => el.classList.add('leaving'));
@@ -471,9 +468,35 @@ export function mountGame(root: HTMLElement, db: Database) {
 
   // Move between home and its menus: the current screen slides out, the next slides in from the other side.
   function toMenu(next: Menu, direction: 'forward' | 'back') {
+    if (leaving) return;
     play('click');
     root.querySelector('.menu-screen')?.classList.add(`exit-${direction}`);
-    leave('.menu-screen', () => { menu = next; enter = direction; go('intro'); });
+    leave('.menu-screen', () => moveTitle(() => { menu = next; enter = direction; go('intro'); }));
+  }
+
+  // Carry the title between its large place on home and its small place in the corner: redraw,
+  // then animate the new title from where and how large the old one was.
+  function moveTitle(redraw: () => void) {
+    const title = () => root.querySelector<HTMLElement>('.title-ja, .brand-ja');
+    const measure = (el: HTMLElement) => {
+      const { left, top, height } = el.getBoundingClientRect();
+      const { fontSize, letterSpacing } = getComputedStyle(el);
+      return { x: left, y: top + height / 2, size: parseFloat(fontSize), spacing: parseFloat(letterSpacing) / parseFloat(fontSize) };
+    };
+    const old = title();
+    const from = old && motionAllowed() ? measure(old) : null;
+    redraw();
+    const now = title();
+    if (!from || !now?.animate) return;
+    const { size, spacing } = measure(now);
+    if (size === from.size) return; // between two menus it does not move
+    now.style.letterSpacing = `${from.spacing}em`;
+    const start = measure(now);
+    now.style.letterSpacing = '';
+    now.animate([
+      { transformOrigin: '0 50%', transform: `translate(${from.x - start.x}px, ${from.y - start.y}px) scale(${from.size / size})`, letterSpacing: `${from.spacing}em` },
+      { transformOrigin: '0 50%', transform: 'none', letterSpacing: `${spacing}em` },
+    ], { duration: 520, easing: 'cubic-bezier(.3, .1, .2, 1)' });
   }
 
   // From a game back to the menus (after the Practice Round or a finished game).
@@ -506,45 +529,70 @@ export function mountGame(root: HTMLElement, db: Database) {
     leave('.menu-screen', startGame);
   }
 
-  // Customize redraws itself after each change, keeping focus on the control that changed.
-  function redrawCustom(focusId: string) {
-    render(false);
-    root.querySelector<HTMLElement>(`#${focusId}`)?.focus({ preventScroll: true });
+  /** Show the draft's values in the Customize form, with a reset button beside each one that differs from its preset. */
+  function syncCustomize() {
+    const base = PRESETS[draftPreset];
+    root.querySelector<HTMLSelectElement>('#preset')!.value = draftPreset;
+    root.querySelector('#rounds')!.textContent = String(draft.rounds);
+    button('#rounds-less').disabled = draft.rounds <= MIN_ROUNDS;
+    button('#rounds-more').disabled = draft.rounds >= MAX_ROUNDS;
+    root.querySelector<HTMLInputElement>('#reread')!.checked = draft.reread;
+    root.querySelectorAll<HTMLInputElement>('input[name="scoring"]').forEach(input => { input.checked = input.value === draft.scoring; });
+    const seedInput = root.querySelector<HTMLInputElement>('#seed')!;
+    if (seedInput.value !== draftSeed) seedInput.value = draftSeed;
+    const changed = (key: string) => key === 'seed' ? draftSeed !== '' : draft[key as keyof Settings] !== base.settings[key as keyof Settings];
+    root.querySelectorAll<HTMLButtonElement>('.reset').forEach(el => {
+      const label = root.querySelector(`#${el.dataset.reset}-label`)!.textContent;
+      el.hidden = !changed(el.dataset.reset!);
+      el.title = el.dataset.reset === 'seed' ? 'Clear the Seed' : `Reset to ${base.name}`;
+      el.setAttribute('aria-label', el.dataset.reset === 'seed' ? 'Clear the Seed' : `Reset ${label} to ${base.name}`);
+    });
   }
+
+  const button = (selector: string) => root.querySelector<HTMLButtonElement>(selector)!;
 
   function bindCustomize() {
     const form = root.querySelector<HTMLFormElement>('#custom-form');
     if (!form) return;
+    syncCustomize();
     form.addEventListener('submit', event => event.preventDefault());
     root.querySelector<HTMLSelectElement>('#preset')!.addEventListener('change', event => {
       const next = (event.target as HTMLSelectElement).value as Preset;
       draft = switchPreset(draft, draftPreset, next);
       draftPreset = preset = next;
-      redrawCustom('preset');
+      syncCustomize();
     });
-    const step = (by: number, id: string) => () => { draft.rounds = clampRounds(draft.rounds + by); play('click'); redrawCustom(root.querySelector<HTMLButtonElement>(`#${id}`)!.disabled ? 'rounds-less' : id); };
-    root.querySelector('#rounds-less')!.addEventListener('click', step(-1, 'rounds-less'));
-    root.querySelector('#rounds-more')!.addEventListener('click', step(1, 'rounds-more'));
-    root.querySelector<HTMLInputElement>('#reread')!.addEventListener('change', event => { draft.reread = (event.target as HTMLInputElement).checked; redrawCustom('reread'); });
+    const step = (by: number) => () => { draft.rounds = clampRounds(draft.rounds + by); play('click'); syncCustomize(); };
+    button('#rounds-less').addEventListener('click', step(-1));
+    button('#rounds-more').addEventListener('click', step(1));
+    root.querySelector('#reread')!.addEventListener('change', event => { draft.reread = (event.target as HTMLInputElement).checked; syncCustomize(); });
     root.querySelectorAll<HTMLInputElement>('input[name="scoring"]').forEach(input => input.addEventListener('change', () => {
       draft.scoring = input.value as Scoring;
-      redrawCustom(`custom-form input[value="${input.value}"]`);
+      syncCustomize();
     }));
-    // Typing a seed only shows or hides its reset button, so the field keeps its cursor.
     const seedInput = root.querySelector<HTMLInputElement>('#seed')!;
-    seedInput.addEventListener('input', () => {
-      draftSeed = seedInput.value;
-      root.querySelector<HTMLButtonElement>('[data-reset="seed"]')!.hidden = draftSeed === '';
-    });
+    seedInput.addEventListener('input', () => { draftSeed = seedInput.value; syncCustomize(); });
     seedInput.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); begin(draft, draftSeed); } });
-    root.querySelectorAll<HTMLButtonElement>('.reset').forEach(button => button.addEventListener('click', () => {
-      const key = button.dataset.reset!;
+    root.querySelectorAll<HTMLButtonElement>('.reset').forEach(el => el.addEventListener('click', () => {
+      const key = el.dataset.reset!;
       if (key === 'seed') draftSeed = '';
-      else (draft as Record<string, unknown>)[key] = PRESETS[draftPreset].settings[key as keyof Settings];
+      else draft = { ...draft, [key]: PRESETS[draftPreset].settings[key as keyof Settings] };
       play('click');
-      redrawCustom(key === 'scoring' ? `custom-form input[value="${draft.scoring}"]` : key === 'rounds' ? 'rounds-more' : key);
+      syncCustomize();
+      // The reset button is gone now, so focus goes to the control it reset.
+      root.querySelector<HTMLElement>(`[data-row="${key}"] .control :is(input:checked, input:not([type="radio"]), button:enabled)`)?.focus({ preventScroll: true });
     }));
-    root.querySelector('#custom-begin')!.addEventListener('click', () => begin(draft, draftSeed));
+    // Explainers: shown on hover (CSS), or opened by a tap or the keyboard; one at a time.
+    const helps = [...root.querySelectorAll<HTMLButtonElement>('.help-button')];
+    const openHelp = (which: HTMLButtonElement | null) => helps.forEach(el => el.setAttribute('aria-expanded', String(el === which)));
+    root.querySelector('.menu-screen')!.addEventListener('click', event => {
+      const hit = (event.target as Element).closest<HTMLButtonElement>('.help-button');
+      if (!hit && (event.target as Element).closest('.help-tip')) return;
+      openHelp(hit?.getAttribute('aria-expanded') === 'true' ? null : hit);
+      if (hit) hit.nextElementSibling?.scrollIntoView?.({ block: 'nearest' }); // where the form itself scrolls
+    });
+    form.addEventListener('keydown', event => { if (event.key === 'Escape') openHelp(null); });
+    button('#custom-begin').addEventListener('click', () => begin(draft, draftSeed));
   }
 
   function cycle(i: number, step: 1 | -1) {
@@ -560,7 +608,7 @@ export function mountGame(root: HTMLElement, db: Database) {
     root.querySelector('#sound-toggle')?.addEventListener('click', () => {
       setSoundEnabled(!soundEnabled());
       const button = root.querySelector<HTMLButtonElement>('#sound-toggle')!;
-      button.title = soundEnabled() ? 'Sound on' : 'Sound off';
+      button.title = soundEnabled() ? 'Sound On' : 'Sound Off';
       button.setAttribute('aria-pressed', String(soundEnabled()));
       play('click');
     });
@@ -572,6 +620,7 @@ export function mountGame(root: HTMLElement, db: Database) {
     root.querySelector('#howto-button')?.addEventListener('click', () => toMenu('howto', 'forward'));
     root.querySelector('#credits-button')?.addEventListener('click', () => toMenu('credits', 'forward'));
     root.querySelector('#back')?.addEventListener('click', () => toMenu(menu === 'custom' ? 'start' : 'home', 'back'));
+    root.querySelector('#brand-home')?.addEventListener('click', () => toMenu('home', 'back'));
     root.querySelector('#customize')?.addEventListener('click', () => {
       if (draftPreset !== preset) { draft = { ...PRESETS[preset].settings }; draftPreset = preset; draftSeed = ''; }
       toMenu('custom', 'forward');
@@ -622,7 +671,7 @@ export function mountGame(root: HTMLElement, db: Database) {
     root.querySelector('#new-game')?.addEventListener('click', () => toIntro('home'));
     root.querySelector('#copy-seed')?.addEventListener('click', () => {
       const copy = root.querySelector<HTMLButtonElement>('#copy-seed')!;
-      void navigator.clipboard?.writeText(seed).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Copy failed'; });
+      void navigator.clipboard?.writeText(seed).then(() => { copy.textContent = 'Copied'; }, () => { copy.textContent = 'Copy Failed'; });
     });
   }
 
