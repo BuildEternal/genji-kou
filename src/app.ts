@@ -19,9 +19,9 @@ export type Preset = 'easy' | 'normal';
 export const ROUNDS_PER_GAME = 5;
 export const MIN_ROUNDS = 1;
 export const MAX_ROUNDS = 10;
-export const PRESETS: Record<Preset, { name: string; text: string; settings: Settings }> = {
-  easy: { name: 'Easy', text: 'Reopen any poem while you group them. Earn a point for each poem in exactly the right group.', settings: { rounds: ROUNDS_PER_GAME, reread: true, scoring: 'points' } },
-  normal: { name: 'Normal', text: 'Each poem is gone once you move on. Only an exact pattern earns a <span lang="ja">玉</span>.', settings: { rounds: ROUNDS_PER_GAME, reread: false, scoring: 'gyoku' } },
+export const PRESETS: Record<Preset, { name: string; text: string[]; settings: Settings }> = {
+  easy: { name: 'Easy', text: ['Reopen any poem while you group them.', 'Earn a point for each poem in exactly the right group.'], settings: { rounds: ROUNDS_PER_GAME, reread: true, scoring: 'points' } },
+  normal: { name: 'Normal', text: ['Each poem is gone once you move on.', 'Only an exact pattern earns a <span lang="ja">玉</span>.'], settings: { rounds: ROUNDS_PER_GAME, reread: false, scoring: 'gyoku' } },
 };
 const SETTING_KEYS = ['rounds', 'reread', 'scoring'] as const;
 /** The preset these settings match exactly, or null for a custom game. */
@@ -39,6 +39,12 @@ export function switchPreset(settings: Settings, from: Preset, to: Preset): Sett
 const clampRounds = (n: number) => Math.min(MAX_ROUNDS, Math.max(MIN_ROUNDS, Math.round(n)));
 // Code-drawn circular arrow for the reset buttons in Customize.
 const RESET_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg>`;
+// Small icons for the Customize controls, drawn so that they sit exactly in the middle of their buttons.
+const icon = (paths: string, size = 16) => `<svg viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+const MINUS_ICON = icon('<path d="M3.5 8h9"/>');
+const PLUS_ICON = icon('<path d="M3.5 8h9M8 3.5v9"/>');
+const CHEVRON_ICON = icon('<path d="M4 6.25 8 10l4-3.75"/>');
+const HELP_ICON = icon('<path d="M5.8 6.1a2.2 2.2 0 1 1 3.3 1.9c-.75.43-1.1.8-1.1 1.55"/><path d="M8 11.9v.01" stroke-width="1.9"/>');
 // Code-drawn speaker; the waves hide and a cross shows when sound is off (CSS, by aria-pressed).
 const SOUND_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke-width="1.2"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>`;
 
@@ -210,12 +216,11 @@ export function mountGame(root: HTMLElement, db: Database) {
     popup = null; // a full render never keeps a popup; popups open on top without re-rendering
     // Home has no bar, only the floating sound button. On its menus the title sits small in the
     // corner, exactly where the game's bar puts it, so it stays still when a game begins.
-    const brand = '<span class="brand-ja" lang="ja">源氏香</span><span class="brand-en">Genji-kō</span>';
-    const arriving = enter === 'forward' && menu !== 'custom'; // from home: the title is on its way here
+    const brand = `<button class="brand" id="brand-home" type="button" aria-label="Genji-kō home"${phase === 'intro' && menu === 'home' ? ' inert' : ''}><span class="brand-ja" lang="ja">源氏香</span><span class="brand-en">Genji-kō</span></button>`;
     root.innerHTML = phase === 'intro'
-      ? `<header class="menu-top${arriving ? ' arriving' : ''}">${menu === 'home' ? '' : `<button class="brand" id="brand-home" type="button" aria-label="Genji-kō home">${brand}</button>`}${soundButton()}</header><main id="main" class="stage stage-intro" tabindex="-1">${menuScreen()}</main>`
+      ? `<header class="menu-top${menu === 'home' ? ' at-home' : ''}">${brand}${soundButton()}</header><main id="main" class="stage stage-intro" tabindex="-1">${menuScreen()}</main>`
       : `<header class="bar">
-        <a class="brand" href="./" aria-label="Genji-kō home">${brand}</a>
+        ${brand}
         <span class="where">${keep([escape(roundLabel()), gameName(), ...(tutorial ? [] : [scoreLabel()])])}</span>
         ${soundButton()}
       </header>
@@ -257,28 +262,31 @@ export function mountGame(root: HTMLElement, db: Database) {
     if (menu === 'start') return screen('start', `
         <h1 tabindex="-1">Start Game</h1>
         <fieldset class="modes menu-scroll"><legend class="sr-only">Game Mode</legend>${(Object.keys(PRESETS) as Preset[]).map(key =>
-          `<label class="mode${key === preset ? ' chosen' : ''}"><input type="radio" name="mode" value="${key}" ${key === preset ? 'checked' : ''}><strong>${PRESETS[key].name}</strong><span>${PRESETS[key].text}</span></label>`).join('')}</fieldset>
+          `<label class="mode${key === preset ? ' chosen' : ''}"><input type="radio" name="mode" value="${key}" ${key === preset ? 'checked' : ''}><strong>${PRESETS[key].name}</strong><span>${keep(PRESETS[key].text, ' ')}</span></label>`).join('')}</fieldset>
         <div class="actions"><button id="back" class="secondary" type="button">Back</button><button id="customize" class="secondary" type="button">Customize</button><button id="start-button" class="primary" type="button">Begin</button></div>`);
 
     // Customize: every value starts at the chosen preset's. Built once; syncCustomize then updates
     // it in place, so nothing on the screen moves or redraws when a value changes.
     const row = (key: string, label: string, control: string, help = '') => `<div class="row" data-row="${key}">
-            <span class="field"><span id="${key}-label">${label}</span>${help ? `<span class="help"><button type="button" class="help-button" aria-label="About ${label}" aria-expanded="false" aria-describedby="${key}-help">?</button><span class="help-tip" id="${key}-help" role="tooltip">${help}</span></span>` : ''}</span>
-            <span class="control">${control}</span>
-            ${key === 'preset' ? '' : `<button type="button" class="reset" data-reset="${key}">${RESET_ICON}</button>`}
+            <span class="field"><span class="label" id="${key}-label">${label}</span>${help ? `<span class="help"><button type="button" class="help-button" aria-label="About ${label}" aria-expanded="false" aria-describedby="${key}-help">${HELP_ICON}</button><span class="help-tip" id="${key}-help" role="tooltip">${help}</span></span>` : ''}</span>
+            ${key === 'preset' ? '' : `<button type="button" class="reset" data-reset="${key}" disabled>${RESET_ICON}</button>`}
+            ${control}
           </div>`;
+    const choice = (key: string, options: readonly (readonly [value: string, label: string])[]) =>
+      `<span class="control segmented" role="radiogroup" aria-labelledby="${key}-label">${options.map(([value, label]) =>
+        `<label><input type="radio" name="${key}" value="${value}"><span class="option"><span class="label">${label}</span></span></label>`).join('')}</span>`;
     return screen('custom', `
         <h1 tabindex="-1">Customize</h1>
         <form class="slip custom-form" id="custom-form" autocomplete="off"><div class="menu-scroll">
-          ${row('preset', 'Preset', `<select id="preset" aria-labelledby="preset-label">${(Object.keys(PRESETS) as Preset[]).map(key => `<option value="${key}">${PRESETS[key].name}</option>`).join('')}</select>`,
+          ${row('preset', 'Preset', `<span class="control dropdown"><button type="button" id="preset" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="preset-list" aria-labelledby="preset-label preset-value"><span class="label" id="preset-value"></span>${CHEVRON_ICON}</button><span class="dropdown-list" id="preset-list" role="listbox" aria-labelledby="preset-label">${(Object.keys(PRESETS) as Preset[]).map(key =>
+            `<span class="option" role="option" id="preset-${key}" data-value="${key}"><span class="label">${PRESETS[key].name}</span></span>`).join('')}</span></span>`,
             'The mode these options start from. If you switch, options you have changed stay as you set them.')}
-          ${row('rounds', 'Rounds', '<span class="stepper" role="group" aria-labelledby="rounds-label"><button type="button" id="rounds-less" aria-label="Fewer Rounds">−</button><output id="rounds"></output><button type="button" id="rounds-more" aria-label="More Rounds">+</button></span>')}
-          ${row('reread', 'Reopen Poems', '<input type="checkbox" role="switch" id="reread" class="switch" aria-labelledby="reread-label">',
-            'When this is on, you can reread any poem while you group them. When it is off, each poem is gone once you move on.')}
-          ${row('scoring', 'Scoring', `<span class="segmented" role="radiogroup" aria-labelledby="scoring-label">${(['gyoku', 'points'] as const).map(value =>
-            `<label><input type="radio" name="scoring" value="${value}"><span>${value === 'gyoku' ? 'Exact <span lang="ja">玉</span>' : 'Points'}</span></label>`).join('')}</span>`,
+          ${row('rounds', 'Rounds', `<span class="control stepper" role="group" aria-labelledby="rounds-label"><button type="button" id="rounds-less" aria-label="Fewer Rounds">${MINUS_ICON}</button><output class="label" id="rounds"></output><button type="button" id="rounds-more" aria-label="More Rounds">${PLUS_ICON}</button></span>`)}
+          ${row('reread', 'Reopen Poems', choice('reread', [['off', 'Off'], ['on', 'On']]),
+            'Turn this on to reread any poem while you group them. Otherwise, each poem is gone once you move on.')}
+          ${row('scoring', 'Scoring', choice('scoring', [['gyoku', 'Exact <span lang="ja">玉</span>'], ['points', 'Points']]),
             'Exact gives one <span lang="ja">玉</span> a round, only for the whole pattern. Points gives a point for each poem in exactly the right group, up to five a round.')}
-          ${row('seed', 'Game Seed', '<input id="seed" aria-labelledby="seed-label" maxlength="100" placeholder="Random" spellcheck="false" autocapitalize="off">',
+          ${row('seed', 'Game Seed', '<input class="control" id="seed" aria-labelledby="seed-label" maxlength="100" placeholder="Random" spellcheck="false" autocapitalize="off">',
             'Every game shows its seed. Enter one here to play the same poems again, or leave it blank for a new game.')}
         </div></form>
         <div class="actions"><button id="back" class="secondary" type="button">Back</button><button id="custom-begin" class="primary" type="button">Begin</button></div>`);
@@ -466,18 +474,40 @@ export function mountGame(root: HTMLElement, db: Database) {
     window.scrollTo?.(0, 0);
   }
 
-  // Move between home and its menus: the current screen slides out, the next slides in from the other side.
+  // Move between home and its menus. The header stays; the next screen slides in over the last one
+  // as it slides out, and the title sets off at once.
   function toMenu(next: Menu, direction: 'forward' | 'back') {
     if (leaving) return;
     play('click');
-    root.querySelector('.menu-screen')?.classList.add(`exit-${direction}`);
-    leave('.menu-screen', () => moveTitle(() => { menu = next; enter = direction; go('intro'); }));
+    moveTitle(() => {
+      menu = next;
+      enter = direction;
+      const old = root.querySelector<HTMLElement>('.menu-screen')!;
+      const template = document.createElement('template');
+      template.innerHTML = menuScreen();
+      const screen = template.content.firstElementChild as HTMLElement;
+      enter = null;
+      root.querySelector('.menu-top')!.classList.toggle('at-home', menu === 'home');
+      root.querySelector('#brand-home')!.toggleAttribute('inert', menu === 'home');
+      old.before(screen); // first, so that looking up an id finds the new screen
+      if (motionAllowed()) {
+        old.classList.remove('enter-forward', 'enter-back');
+        old.classList.add('leaving', `exit-${direction}`);
+        old.setAttribute('inert', '');
+        // Until the old screen has gone, a second click must not land on whatever slid in under it.
+        leaving = true;
+        screen.classList.add('arriving');
+        window.setTimeout(() => { leaving = false; old.remove(); screen.classList.remove('arriving'); }, 220);
+      } else old.remove();
+      bindMenu(screen);
+      screen.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+    });
   }
 
   // Carry the title between its large place on home and its small place in the corner: redraw,
   // then animate the new title from where and how large the old one was.
   function moveTitle(redraw: () => void) {
-    const title = () => root.querySelector<HTMLElement>('.title-ja, .brand-ja');
+    const title = () => root.querySelector<HTMLElement>('.menu-screen:not(.leaving) .title-ja') ?? root.querySelector<HTMLElement>('.brand-ja');
     const measure = (el: HTMLElement) => {
       const { left, top, height } = el.getBoundingClientRect();
       const { fontSize, letterSpacing } = getComputedStyle(el);
@@ -485,6 +515,7 @@ export function mountGame(root: HTMLElement, db: Database) {
     };
     const old = title();
     const from = old && motionAllowed() ? measure(old) : null;
+    if (from) from.y = Math.max(from.y, -from.size); // a page scrolled far down: come in from just above the window
     redraw();
     const now = title();
     if (!from || !now?.animate) return;
@@ -496,14 +527,15 @@ export function mountGame(root: HTMLElement, db: Database) {
     now.animate([
       { transformOrigin: '0 50%', transform: `translate(${from.x - start.x}px, ${from.y - start.y}px) scale(${from.size / size})`, letterSpacing: `${from.spacing}em` },
       { transformOrigin: '0 50%', transform: 'none', letterSpacing: `${spacing}em` },
-    ], { duration: 520, easing: 'cubic-bezier(.3, .1, .2, 1)' });
+    ], { duration: 520, easing: 'cubic-bezier(.25, .5, .2, 1)' });
   }
 
-  // From a game back to the menus (after the Practice Round or a finished game).
+  // From a game back to the menus.
   function toIntro(next: Menu) {
+    tutorial = false;
     menu = next;
-    enter = 'forward';
-    go('intro');
+    enter = next === 'home' ? 'back' : 'forward';
+    moveTitle(() => go('intro'));
   }
 
   function startRound() {
@@ -532,18 +564,19 @@ export function mountGame(root: HTMLElement, db: Database) {
   /** Show the draft's values in the Customize form, with a reset button beside each one that differs from its preset. */
   function syncCustomize() {
     const base = PRESETS[draftPreset];
-    root.querySelector<HTMLSelectElement>('#preset')!.value = draftPreset;
+    root.querySelector('#preset-value')!.textContent = base.name;
+    root.querySelectorAll('#preset-list [role="option"]').forEach(el => el.setAttribute('aria-selected', String(el.id === `preset-${draftPreset}`)));
     root.querySelector('#rounds')!.textContent = String(draft.rounds);
     button('#rounds-less').disabled = draft.rounds <= MIN_ROUNDS;
     button('#rounds-more').disabled = draft.rounds >= MAX_ROUNDS;
-    root.querySelector<HTMLInputElement>('#reread')!.checked = draft.reread;
+    root.querySelectorAll<HTMLInputElement>('input[name="reread"]').forEach(input => { input.checked = (input.value === 'on') === draft.reread; });
     root.querySelectorAll<HTMLInputElement>('input[name="scoring"]').forEach(input => { input.checked = input.value === draft.scoring; });
     const seedInput = root.querySelector<HTMLInputElement>('#seed')!;
     if (seedInput.value !== draftSeed) seedInput.value = draftSeed;
     const changed = (key: string) => key === 'seed' ? draftSeed !== '' : draft[key as keyof Settings] !== base.settings[key as keyof Settings];
     root.querySelectorAll<HTMLButtonElement>('.reset').forEach(el => {
       const label = root.querySelector(`#${el.dataset.reset}-label`)!.textContent;
-      el.hidden = !changed(el.dataset.reset!);
+      el.disabled = !changed(el.dataset.reset!); // CSS fades it out, keeping its place
       el.title = el.dataset.reset === 'seed' ? 'Clear the Seed' : `Reset to ${base.name}`;
       el.setAttribute('aria-label', el.dataset.reset === 'seed' ? 'Clear the Seed' : `Reset ${label} to ${base.name}`);
     });
@@ -551,23 +584,29 @@ export function mountGame(root: HTMLElement, db: Database) {
 
   const button = (selector: string) => root.querySelector<HTMLButtonElement>(selector)!;
 
-  function bindCustomize() {
-    const form = root.querySelector<HTMLFormElement>('#custom-form');
+  function bindCustomize(screen: HTMLElement) {
+    const form = screen.querySelector<HTMLFormElement>('#custom-form');
     if (!form) return;
     syncCustomize();
     form.addEventListener('submit', event => event.preventDefault());
-    root.querySelector<HTMLSelectElement>('#preset')!.addEventListener('change', event => {
-      const next = (event.target as HTMLSelectElement).value as Preset;
+    const closePresets = bindDropdown(root.querySelector<HTMLElement>('.dropdown')!, value => {
+      const next = value as Preset;
       draft = switchPreset(draft, draftPreset, next);
       draftPreset = preset = next;
+      play('click');
       syncCustomize();
     });
     const step = (by: number) => () => { draft.rounds = clampRounds(draft.rounds + by); play('click'); syncCustomize(); };
     button('#rounds-less').addEventListener('click', step(-1));
     button('#rounds-more').addEventListener('click', step(1));
-    root.querySelector('#reread')!.addEventListener('change', event => { draft.reread = (event.target as HTMLInputElement).checked; syncCustomize(); });
+    root.querySelectorAll<HTMLInputElement>('input[name="reread"]').forEach(input => input.addEventListener('change', () => {
+      draft.reread = input.value === 'on';
+      play('click');
+      syncCustomize();
+    }));
     root.querySelectorAll<HTMLInputElement>('input[name="scoring"]').forEach(input => input.addEventListener('change', () => {
       draft.scoring = input.value as Scoring;
+      play('click');
       syncCustomize();
     }));
     const seedInput = root.querySelector<HTMLInputElement>('#seed')!;
@@ -580,19 +619,69 @@ export function mountGame(root: HTMLElement, db: Database) {
       play('click');
       syncCustomize();
       // The reset button is gone now, so focus goes to the control it reset.
-      root.querySelector<HTMLElement>(`[data-row="${key}"] .control :is(input:checked, input:not([type="radio"]), button:enabled)`)?.focus({ preventScroll: true });
+      root.querySelector<HTMLElement>(`[data-row="${key}"] :is(.control input:checked, input.control, .control button:enabled)`)?.focus({ preventScroll: true });
     }));
     // Explainers: shown on hover (CSS), or opened by a tap or the keyboard; one at a time.
     const helps = [...root.querySelectorAll<HTMLButtonElement>('.help-button')];
     const openHelp = (which: HTMLButtonElement | null) => helps.forEach(el => el.setAttribute('aria-expanded', String(el === which)));
-    root.querySelector('.menu-screen')!.addEventListener('click', event => {
+    screen.addEventListener('click', event => {
       const hit = (event.target as Element).closest<HTMLButtonElement>('.help-button');
       if (!hit && (event.target as Element).closest('.help-tip')) return;
+      if (hit) closePresets();
       openHelp(hit?.getAttribute('aria-expanded') === 'true' ? null : hit);
       if (hit) hit.nextElementSibling?.scrollIntoView?.({ block: 'nearest' }); // where the form itself scrolls
     });
     form.addEventListener('keydown', event => { if (event.key === 'Escape') openHelp(null); });
     button('#custom-begin').addEventListener('click', () => begin(draft, draftSeed));
+  }
+
+  /**
+   * A dropdown drawn by the game instead of the browser: a button and a list under it. Works with a
+   * mouse, touch or the keyboard (arrows, Home, End, Enter, Escape). Returns a function that closes it.
+   */
+  function bindDropdown(dropdown: HTMLElement, choose: (value: string) => void) {
+    const box = dropdown.querySelector<HTMLButtonElement>('[role="combobox"]')!;
+    const options = [...dropdown.querySelectorAll<HTMLElement>('[role="option"]')];
+    let active = 0;
+    const isOpen = () => box.getAttribute('aria-expanded') === 'true';
+    const mark = (i: number) => {
+      active = Math.min(options.length - 1, Math.max(0, i));
+      options.forEach((el, j) => el.classList.toggle('active', j === active));
+      box.setAttribute('aria-activedescendant', options[active].id);
+    };
+    const open = () => {
+      box.setAttribute('aria-expanded', 'true');
+      mark(options.findIndex(el => el.getAttribute('aria-selected') === 'true'));
+    };
+    const close = () => {
+      box.setAttribute('aria-expanded', 'false');
+      box.removeAttribute('aria-activedescendant');
+    };
+    const pick = (i: number) => { close(); if (options[i].getAttribute('aria-selected') !== 'true') choose(options[i].dataset.value!); };
+    box.addEventListener('click', () => { if (isOpen()) close(); else open(); });
+    box.addEventListener('blur', close);
+    box.addEventListener('keydown', event => {
+      const { key } = event;
+      if (!isOpen()) {
+        if (key === 'ArrowDown' || key === 'ArrowUp') { event.preventDefault(); open(); }
+        return;
+      }
+      if (key === 'ArrowDown') mark(active + 1);
+      else if (key === 'ArrowUp') mark(active - 1);
+      else if (key === 'Home') mark(0);
+      else if (key === 'End') mark(options.length - 1);
+      else if (key === 'Enter' || key === ' ') pick(active);
+      else if (key === 'Escape') close();
+      else return;
+      event.preventDefault();
+    });
+    options.forEach((el, i) => {
+      el.addEventListener('pointerdown', event => event.preventDefault()); // keep focus on the button, so the list stays open for the click
+      el.addEventListener('mousedown', event => event.preventDefault());
+      el.addEventListener('pointerenter', () => mark(i));
+      el.addEventListener('click', () => pick(i));
+    });
+    return close;
   }
 
   function cycle(i: number, step: 1 | -1) {
@@ -604,6 +693,29 @@ export function mountGame(root: HTMLElement, db: Database) {
     root.querySelector<HTMLButtonElement>(`.dye[data-poem="${i}"]`)?.focus();
   }
 
+  /** Bind a menu screen's own buttons; the header around it is bound once, in bind. */
+  function bindMenu(screen: HTMLElement) {
+    screen.querySelectorAll<HTMLInputElement>('input[name="mode"]').forEach(input => input.addEventListener('change', () => {
+      preset = input.value as Preset;
+      screen.querySelectorAll('.mode').forEach(label => label.classList.toggle('chosen', label.contains(input) && input.checked));
+    }));
+    screen.querySelector('#start-menu')?.addEventListener('click', () => toMenu('start', 'forward'));
+    screen.querySelector('#howto-button')?.addEventListener('click', () => toMenu('howto', 'forward'));
+    screen.querySelector('#credits-button')?.addEventListener('click', () => toMenu('credits', 'forward'));
+    screen.querySelector('#back')?.addEventListener('click', () => toMenu(menu === 'custom' ? 'start' : 'home', 'back'));
+    screen.querySelector('#customize')?.addEventListener('click', () => {
+      if (draftPreset !== preset) { draft = { ...PRESETS[preset].settings }; draftPreset = preset; draftSeed = ''; }
+      toMenu('custom', 'forward');
+    });
+    screen.querySelector('#start-button')?.addEventListener('click', () => begin(PRESETS[preset].settings));
+    screen.querySelector('#tutorial-button')?.addEventListener('click', () => {
+      settings = { ...PRESETS[preset].settings };
+      tutorial = true;
+      leave('.menu-screen', startRound);
+    });
+    bindCustomize(screen);
+  }
+
   function bind() {
     root.querySelector('#sound-toggle')?.addEventListener('click', () => {
       setSoundEnabled(!soundEnabled());
@@ -612,26 +724,9 @@ export function mountGame(root: HTMLElement, db: Database) {
       button.setAttribute('aria-pressed', String(soundEnabled()));
       play('click');
     });
-    root.querySelectorAll<HTMLInputElement>('input[name="mode"]').forEach(input => input.addEventListener('change', () => {
-      preset = input.value as Preset;
-      root.querySelectorAll('.mode').forEach(label => label.classList.toggle('chosen', label.contains(input) && input.checked));
-    }));
-    root.querySelector('#start-menu')?.addEventListener('click', () => toMenu('start', 'forward'));
-    root.querySelector('#howto-button')?.addEventListener('click', () => toMenu('howto', 'forward'));
-    root.querySelector('#credits-button')?.addEventListener('click', () => toMenu('credits', 'forward'));
-    root.querySelector('#back')?.addEventListener('click', () => toMenu(menu === 'custom' ? 'start' : 'home', 'back'));
-    root.querySelector('#brand-home')?.addEventListener('click', () => toMenu('home', 'back'));
-    root.querySelector('#customize')?.addEventListener('click', () => {
-      if (draftPreset !== preset) { draft = { ...PRESETS[preset].settings }; draftPreset = preset; draftSeed = ''; }
-      toMenu('custom', 'forward');
-    });
-    root.querySelector('#start-button')?.addEventListener('click', () => begin(PRESETS[preset].settings));
-    root.querySelector('#tutorial-button')?.addEventListener('click', () => {
-      settings = { ...PRESETS[preset].settings };
-      tutorial = true;
-      leave('.menu-screen', startRound);
-    });
-    bindCustomize();
+    root.querySelector('#brand-home')?.addEventListener('click', () => { if (phase === 'intro') toMenu('home', 'back'); else if (!leaving) toIntro('home'); });
+    const screen = root.querySelector<HTMLElement>('.menu-screen');
+    if (screen) bindMenu(screen);
     root.querySelector('#next')?.addEventListener('click', () => {
       if (leaving) return; // mid-animation: this press does not advance, so it makes no sound
       play('paper');
@@ -660,8 +755,8 @@ export function mountGame(root: HTMLElement, db: Database) {
       play(exact ? 'gyoku' : 'pluck');
       go('results');
     });
-    root.querySelector('#start-after-tutorial')?.addEventListener('click', () => { tutorial = false; toIntro('start'); });
-    root.querySelector('#back-to-howto')?.addEventListener('click', () => { tutorial = false; toIntro('howto'); });
+    root.querySelector('#start-after-tutorial')?.addEventListener('click', () => toIntro('start'));
+    root.querySelector('#back-to-howto')?.addEventListener('click', () => toIntro('howto'));
     root.querySelector('#next-round')?.addEventListener('click', () => {
       if (round < settings.rounds - 1) { round++; startRound(); return; }
       play('begin');

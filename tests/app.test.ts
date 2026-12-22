@@ -310,11 +310,14 @@ describe('menus', () => {
   it('moves between home, How to Play, Credits and Start Game, with Back on each', () => {
     expect(root.querySelector('.bar')).toBeNull();
     expect(root.querySelector('.menu-top #sound-toggle')).not.toBeNull();
-    expect(root.querySelector('.brand')).toBeNull(); // the large title is here
+    const header = root.querySelector('.menu-top');
+    expect(button('#brand-home').hasAttribute('inert')).toBe(true); // the large title is here
     expect(root.querySelector('footer')).toBeNull();
     button('#howto-button').click();
     expect(root.querySelector('.screen-howto .steps')).not.toBeNull();
-    expect(root.querySelector('.brand')!.textContent).toContain('源氏香');
+    expect(root.querySelector('.menu-top')).toBe(header); // the header stays, so nothing in it flickers
+    expect(root.querySelectorAll('.menu-screen')).toHaveLength(1);
+    expect(button('#brand-home').hasAttribute('inert')).toBe(false);
     button('#brand-home').click();
     expect(root.querySelector('.screen-home')).not.toBeNull();
     button('#start-menu').click();
@@ -356,14 +359,15 @@ describe('presets', () => {
 });
 
 describe('customize', () => {
-  const resetShown = (key: string) => !root.querySelector<HTMLButtonElement>(`[data-reset="${key}"]`)!.hidden;
+  const resetShown = (key: string) => !root.querySelector<HTMLButtonElement>(`[data-reset="${key}"]`)!.disabled;
+  const checked = (name: string) => root.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!.value;
 
   it('starts from the chosen preset, shows a reset beside changed values, and resets them', () => {
     openStart('easy');
     button('#customize').click();
-    expect(root.querySelector<HTMLSelectElement>('#preset')!.value).toBe('easy');
-    expect(root.querySelector<HTMLInputElement>('#reread')!.checked).toBe(true);
-    expect(root.querySelector<HTMLInputElement>('input[name="scoring"][value="points"]')!.checked).toBe(true);
+    expect(root.querySelector('#preset')!.textContent).toBe('Easy');
+    expect(checked('reread')).toBe('on');
+    expect(checked('scoring')).toBe('points');
     expect(resetShown('rounds')).toBe(false);
     button('#rounds-more').click();
     expect(root.querySelector('#rounds')!.textContent).toBe('6');
@@ -413,12 +417,39 @@ describe('customize', () => {
     openStart('easy');
     button('#customize').click();
     button('#rounds-more').click();
-    const select = root.querySelector<HTMLSelectElement>('#preset')!;
-    select.value = 'normal';
-    select.dispatchEvent(new Event('change'));
+    button('#preset').click();
+    root.querySelector<HTMLElement>('#preset-normal')!.click();
+    expect(root.querySelector('#preset')!.textContent).toBe('Normal');
     expect(root.querySelector('#rounds')!.textContent).toBe('6');
-    expect(root.querySelector<HTMLInputElement>('#reread')!.checked).toBe(false);
-    expect(root.querySelector<HTMLInputElement>('input[name="scoring"][value="gyoku"]')!.checked).toBe(true);
+    expect(checked('reread')).toBe('off');
+    expect(checked('scoring')).toBe('gyoku');
+  });
+
+  it('works the preset dropdown from the keyboard', () => {
+    openStart('normal');
+    button('#customize').click();
+    const box = button('#preset');
+    const press = (key: string) => box.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+    const expanded = () => box.getAttribute('aria-expanded');
+    press('ArrowDown');
+    expect(expanded()).toBe('true');
+    expect(box.getAttribute('aria-activedescendant')).toBe('preset-normal');
+    press('ArrowUp');
+    press('Escape');
+    expect(expanded()).toBe('false');
+    expect(box.textContent).toBe('Normal'); // Escape changes nothing
+    press('ArrowDown');
+    press('ArrowUp');
+    press('Enter');
+    expect(expanded()).toBe('false');
+    expect(box.textContent).toBe('Easy');
+    expect(root.querySelector('#preset-easy')!.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('returns home from a game without reloading the page', () => {
+    playSeed('genji-game-1');
+    button('#brand-home').click();
+    expect(root.querySelector('.screen-home')).not.toBeNull();
   });
 
   it('plays a custom game of its own length, scored by points, and replays it the same', () => {
