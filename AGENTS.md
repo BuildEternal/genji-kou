@@ -49,7 +49,7 @@
 
 - Preserve five unique poems per round, sequential presentation without access
   to earlier full texts on Normal (Easy may reopen them while grouping), and
-  legitimate singleton groups. The game has two difficulties, Easy and Normal.
+  legitimate singleton groups. Easy and Normal are presets of four settings (rounds, rereading, 玉 or points scoring, seed) that Customize can change.
   Hide answer metadata until submission and explain actual exchanges afterward.
 - The database (`data/genji_buckets.json`) has buckets of one to seven poems: show poems as a
   group only as a run joined by listed `edges`, never show two poems of one bucket as

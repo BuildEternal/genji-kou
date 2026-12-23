@@ -4,7 +4,7 @@ import rawBuckets from '../data/genji_buckets.json';
 import rawPoems from '../data/genji_poems.json';
 import { parseDatabase, pieces } from '../src/buckets';
 import { patternFor } from '../src/genjikou';
-import { listed, mountGame, sharedWords, shownWords, groupFeedback, poemsInRightGroup, randomSeed, ROUNDS_PER_GAME, tutorialCards } from '../src/app';
+import { listed, mountGame, sharedWords, shownWords, groupFeedback, poemsInRightGroup, presetOf, PRESETS, randomSeed, ROUNDS_PER_GAME, switchPreset, tutorialCards } from '../src/app';
 import { correctLabels, generateGameRound, generateRound, roundViolation } from '../src/round';
 
 // Japanese-only database (no glosses): the fallback display.
@@ -16,15 +16,24 @@ const answer = (labels: string[]) => labels.forEach((label, i) => {
   for (let k = 0; k <= label.charCodeAt(0) - 65; k++) root.querySelector<HTMLButtonElement>(`.dye[data-poem="${i}"]`)!.click();
 });
 const readAll = () => { for (let i = 0; i < 5; i++) button('#next').click(); };
-// Replay a seed through the intro's seed form (a popup).
-const playSeed = (seed: string) => {
-  button('#seed-button').click();
+// Home → Start Game, with a preset chosen.
+const openStart = (mode = 'normal') => {
+  button('#start-menu').click();
+  root.querySelector<HTMLInputElement>(`input[name="mode"][value="${mode}"]`)!.click();
+};
+const typeSeed = (seed: string) => {
   const input = root.querySelector<HTMLInputElement>('#seed')!;
   input.value = seed;
   input.dispatchEvent(new Event('input'));
-  button('#play-seed').click();
 };
-const chooseMode = (mode: string) => { root.querySelector<HTMLInputElement>(`input[name="mode"][value="${mode}"]`)!.checked = true; };
+// Play a seed: Start Game → Customize → type the seed → Begin.
+const playSeed = (seed: string, mode = 'normal') => {
+  openStart(mode);
+  button('#customize').click();
+  typeSeed(seed);
+  button('#custom-begin').click();
+};
+const openPractice = () => { button('#howto-button').click(); button('#tutorial-button').click(); };
 
 beforeEach(() => {
   document.body.innerHTML = '<div id="app"></div>';
@@ -99,6 +108,32 @@ describe('game', () => {
     expect(root.querySelector('.dye[data-poem="0"]')!.className).toContain('dye-fuji');
   });
 
+  it('steps a color back once per hold and forward once per tap on a touch screen', () => {
+    vi.useFakeTimers();
+    try {
+      playSeed('genji-game-1');
+      readAll();
+      const dye = root.querySelector<HTMLButtonElement>('.dye[data-poem="0"]')!;
+      const touch = (type: string) => {
+        const finger = { clientX: 0, clientY: 0 };
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        Object.assign(event, { touches: type === 'touchend' ? [] : [finger], changedTouches: [finger] });
+        dye.dispatchEvent(event);
+        return event;
+      };
+      expect(touch('touchstart').defaultPrevented).toBe(true); // no text selection, menu or click from the browser
+      vi.advanceTimersByTime(3000);
+      expect(dye.className).toContain('dye-fuji');
+      touch('touchend');
+      expect(dye.className).toContain('dye-fuji');
+      touch('touchstart');
+      vi.advanceTimersByTime(100);
+      touch('touchend');
+      expect(dye.className).toContain('dye-ai');
+      expect(dye.isConnected).toBe(true); // the button under the finger is never replaced
+    } finally { vi.useRealTimers(); }
+  });
+
   it('plays five rounds, counts only exact patterns, and summarizes', () => {
     playSeed('genji-game-1');
     let expected = 0;
@@ -121,7 +156,8 @@ describe('game', () => {
     expect(root.querySelectorAll('.record-rounds li.won')).toHaveLength(expected);
     expect(root.querySelector('.seed-line code')!.textContent).toBe('genji-game-1');
     button('#new-game').click();
-    expect(root.querySelector('#seed-button')).not.toBeNull();
+    expect(root.querySelector('#start-menu')).not.toBeNull();
+    expect(root.querySelector('.in-game')).toBeNull(); // home shows no round or score
   });
 
   it('starts a fresh random game when the seed is left blank, and replays an entered one', () => {
@@ -129,6 +165,7 @@ describe('game', () => {
     const seen = new Set<string | null>();
     for (let i = 0; i < 4; i++) {
       mountGame(root, db);
+      openStart();
       button('#start-button').click();
       seen.add(firstPoem());
     }
@@ -139,8 +176,7 @@ describe('game', () => {
   });
 
   it('easy mode lets the player reopen any poem in a popup while grouping', () => {
-    chooseMode('easy');
-    playSeed('genji-game-1');
+    playSeed('genji-game-1', 'easy');
     const cards = generateRound(db, 'genji-game-1#1');
     readAll();
     expect(root.querySelectorAll('.reread')).toHaveLength(5);
@@ -159,7 +195,7 @@ describe('game', () => {
   });
 
   it('runs an unscored practice round with tips, then starts the real game', () => {
-    button('#tutorial-button').click();
+    openPractice();
     expect(root.querySelector('.tip')).not.toBeNull();
     expect(root.querySelector('.where')!.textContent).toContain('Practice');
     readAll();
@@ -168,6 +204,8 @@ describe('game', () => {
     expect(root.textContent).toContain('真木柱');
     expect(root.querySelector('.seal.stamp')).not.toBeNull();
     button('#start-after-tutorial').click();
+    expect(root.querySelector('.screen-start')).not.toBeNull();
+    button('#start-button').click();
     expect(root.querySelector('.where')!.textContent).toContain('Round 1 of 5');
     expect(root.querySelector('.tip')).toBeNull();
   });
@@ -175,7 +213,7 @@ describe('game', () => {
 
 describe('reveal labels', () => {
   it('lists poems as "1, 2 & 4"', () => {
-    button('#tutorial-button').click();
+    openPractice();
     readAll();
     answer(['A', 'B', 'C', 'B', 'A']);
     button('#submit-answer').click();
@@ -267,7 +305,11 @@ describe('next poem', () => {
       const el = document.querySelector<HTMLDivElement>('#app')!;
       localStorage.removeItem('genji-kou-sound');
       mountGame(el, db);
+      el.querySelector<HTMLButtonElement>('#start-menu')!.click();
+      vi.advanceTimersByTime(300); // the home screen slides out
       el.querySelector<HTMLButtonElement>('#start-button')!.click();
+      vi.advanceTimersByTime(300); // Start Game fades out
+      played.mockClear();
       const papers = () => played.mock.contexts.filter(audio => (audio as HTMLAudioElement).src.includes('paper')).length;
       for (let i = 0; i < 4; i++) el.querySelector<HTMLButtonElement>('#next')!.click(); // spam during the exit animation
       expect(papers()).toBe(1);
@@ -288,35 +330,197 @@ describe('seed form', () => {
     for (let i = 0; i < 50; i++) expect(randomSeed()).toMatch(/^[a-hjkmnp-z2-9]{6}$/);
   });
 
-  it('opens from the intro, enables Play only with a seed, and cancels back', () => {
-    document.body.innerHTML = '<div id="app"></div>';
-    root = document.querySelector<HTMLDivElement>('#app')!;
-    mountGame(root, db);
-    expect(root.textContent).not.toContain('Research prototype');
-    button('#seed-button').click();
-    const input = root.querySelector<HTMLInputElement>('#seed')!;
-    expect(button('#play-seed').disabled).toBe(true);
-    input.value = '  ';
-    input.dispatchEvent(new Event('input'));
-    expect(button('#play-seed').disabled).toBe(true);
-    input.value = 'genji-abc';
-    input.dispatchEvent(new Event('input'));
-    expect(button('#play-seed').disabled).toBe(false);
-    button('#close-popup').click();
-    expect(root.querySelector('.popup')).toBeNull();
-    expect(root.querySelector('.stage-intro')).not.toBeNull();
+});
+
+describe('menus', () => {
+  it('moves between home, How to Play, Credits and Start Game, with Back on each', () => {
+    expect(root.querySelector('.in-game')).toBeNull();
+    expect(root.querySelector('.top #sound-toggle')).not.toBeNull();
+    const header = root.querySelector('.top');
+    expect(button('#brand-home').hasAttribute('inert')).toBe(true); // the large title is here
+    expect(root.querySelector('footer')).toBeNull();
+    button('#howto-button').click();
+    expect(root.querySelector('.screen-howto .steps')).not.toBeNull();
+    expect(root.querySelector('.top')).toBe(header); // the header stays, so nothing in it flickers
+    expect(root.querySelectorAll('.menu-screen')).toHaveLength(1);
+    expect(button('#brand-home').hasAttribute('inert')).toBe(false);
+    button('#brand-home').click();
+    expect(root.querySelector('.screen-home')).not.toBeNull();
+    button('#start-menu').click();
+    expect(root.querySelectorAll('.screen-start input[name="mode"]')).toHaveLength(2);
+    button('#customize').click();
+    expect(root.querySelector('.screen-custom')).not.toBeNull();
+    button('#back').click();
+    expect(root.querySelector('.screen-start')).not.toBeNull();
+    button('#back').click();
+    expect(root.querySelector('.screen-home')).not.toBeNull();
   });
 });
 
 describe('credits', () => {
-  it('opens from the footer, credits the CC BY sound, and closes', () => {
+  it('opens from home as its own screen, credits the CC BY sound, and goes back', () => {
     button('#credits-button').click();
-    const popup = root.querySelector('.popup.credits')!;
-    expect(popup.textContent).toContain('the_very_Real_Horst');
-    expect(popup.textContent).toContain('CC BY 4.0');
-    expect(popup.textContent).toContain('provisional');
-    button('#close-popup').click();
-    expect(root.querySelector('.popup')).toBeNull();
+    const credits = root.querySelector('.screen-credits')!;
+    expect(credits.textContent).toContain('the_very_Real_Horst');
+    expect(credits.textContent).toContain('CC BY 4.0');
+    expect(credits.textContent).toContain('provisional');
+    button('#back').click();
+    expect(root.querySelector('.screen-home')).not.toBeNull();
+  });
+});
+
+describe('presets', () => {
+  it('Easy rereads and scores by points; Normal keeps the memory rule and 玉', () => {
+    expect(PRESETS.easy.settings).toEqual({ rounds: 5, reread: true, scoring: 'points' });
+    expect(PRESETS.normal.settings).toEqual({ rounds: 5, reread: false, scoring: 'gyoku' });
+    expect(presetOf({ rounds: 5, reread: true, scoring: 'points' })).toBe('easy');
+    expect(presetOf({ rounds: 6, reread: true, scoring: 'points' })).toBeNull();
+  });
+
+  it('switching presets moves the untouched values and keeps the changed ones', () => {
+    const changed = { ...PRESETS.easy.settings, rounds: 8 };
+    expect(switchPreset(changed, 'easy', 'normal')).toEqual({ rounds: 8, reread: false, scoring: 'gyoku' });
+    expect(switchPreset(PRESETS.easy.settings, 'easy', 'normal')).toEqual(PRESETS.normal.settings);
+  });
+});
+
+describe('customize', () => {
+  const resetShown = (key: string) => !root.querySelector<HTMLButtonElement>(`[data-reset="${key}"]`)!.disabled;
+  const checked = (name: string) => root.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!.value;
+
+  it('starts from the chosen preset, shows a reset beside changed values, and resets them', () => {
+    openStart('easy');
+    button('#customize').click();
+    expect(root.querySelector('#preset')!.textContent).toBe('Easy');
+    expect(checked('reread')).toBe('on');
+    expect(checked('scoring')).toBe('points');
+    expect(resetShown('rounds')).toBe(false);
+    button('#rounds-more').click();
+    expect(root.querySelector('#rounds')!.textContent).toBe('6');
+    expect(resetShown('rounds')).toBe(true);
+    root.querySelector<HTMLButtonElement>('[data-reset="rounds"]')!.click();
+    expect(root.querySelector('#rounds')!.textContent).toBe('5');
+    expect(resetShown('rounds')).toBe(false);
+    typeSeed('abc');
+    expect(resetShown('seed')).toBe(true);
+    root.querySelector<HTMLButtonElement>('[data-reset="seed"]')!.click();
+    expect(root.querySelector<HTMLInputElement>('#seed')!.value).toBe('');
+  });
+
+  it('updates in place and opens one explainer at a time', () => {
+    openStart();
+    button('#customize').click();
+    const form = root.querySelector('#custom-form');
+    const markup = () => [...root.querySelectorAll('.row')].map(row => row.querySelector('.field')!.textContent);
+    const before = markup();
+    root.querySelector<HTMLInputElement>('input[name="scoring"][value="points"]')!.click();
+    expect(root.querySelector('#custom-form')).toBe(form); // not redrawn
+    expect(markup()).toEqual(before);
+    const open = () => [...root.querySelectorAll('.help-button[aria-expanded="true"]')].map(el => el.getAttribute('aria-label'));
+    button('.help-button[aria-label="About Scoring"]').click();
+    expect(open()).toEqual(['About Scoring']);
+    button('.help-button[aria-label="About Game Seed"]').click();
+    expect(open()).toEqual(['About Game Seed']);
+    button('.help-button[aria-label="About Game Seed"]').click();
+    expect(open()).toEqual([]);
+    button('.help-button[aria-label="About Preset"]').click();
+    form!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(open()).toEqual([]);
+  });
+
+  it('keeps rounds between 1 and 10', () => {
+    openStart();
+    button('#customize').click();
+    for (let i = 0; i < 12; i++) if (!button('#rounds-less').disabled) button('#rounds-less').click();
+    expect(root.querySelector('#rounds')!.textContent).toBe('1');
+    expect(button('#rounds-less').disabled).toBe(true);
+    for (let i = 0; i < 12; i++) if (!button('#rounds-more').disabled) button('#rounds-more').click();
+    expect(root.querySelector('#rounds')!.textContent).toBe('10');
+    expect(button('#rounds-more').disabled).toBe(true);
+  });
+
+  it('changing the preset keeps a changed value and moves the rest', () => {
+    openStart('easy');
+    button('#customize').click();
+    button('#rounds-more').click();
+    button('#preset').click();
+    root.querySelector<HTMLElement>('#preset-normal')!.click();
+    expect(root.querySelector('#preset')!.textContent).toBe('Normal');
+    expect(root.querySelector('#rounds')!.textContent).toBe('6');
+    expect(checked('reread')).toBe('off');
+    expect(checked('scoring')).toBe('gyoku');
+  });
+
+  it('works the preset dropdown from the keyboard', () => {
+    openStart('normal');
+    button('#customize').click();
+    const box = button('#preset');
+    const press = (key: string) => box.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+    const expanded = () => box.getAttribute('aria-expanded');
+    press('ArrowDown');
+    expect(expanded()).toBe('true');
+    expect(box.getAttribute('aria-activedescendant')).toBe('preset-normal');
+    press('ArrowUp');
+    press('Escape');
+    expect(expanded()).toBe('false');
+    expect(box.textContent).toBe('Normal'); // Escape changes nothing
+    press('ArrowDown');
+    press('ArrowUp');
+    press('Enter');
+    expect(expanded()).toBe('false');
+    expect(box.textContent).toBe('Easy');
+    expect(root.querySelector('#preset-easy')!.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('returns home from a game without reloading the page', () => {
+    const top = root.querySelector('.top');
+    playSeed('genji-game-1');
+    expect(root.querySelector('.top')).toBe(top); // one bar for the menus and the game
+    expect(top!.classList.contains('in-game')).toBe(true);
+    button('#brand-home').click();
+    expect(root.querySelector('.screen-home')).not.toBeNull();
+    expect(root.querySelectorAll('main')).toHaveLength(1);
+    expect(top!.classList.contains('in-game')).toBe(false);
+    expect(root.querySelector('.where')!.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('plays a custom game of its own length, scored by points, and replays it the same', () => {
+    openStart('normal');
+    button('#customize').click();
+    for (let i = 0; i < 3; i++) button('#rounds-less').click(); // 2 rounds
+    root.querySelector<HTMLInputElement>('input[name="scoring"][value="points"]')!.click();
+    typeSeed('genji-game-1');
+    button('#custom-begin').click();
+    expect(root.querySelector('.where')!.textContent).toContain('Round 1 of 2');
+    expect(root.querySelector('.where')!.textContent).toContain('Custom');
+    let total = 0;
+    for (let round = 0; round < 2; round++) {
+      const cards = generateGameRound(db, 'genji-game-1', round);
+      readAll();
+      expect(root.querySelector('.reread')).toBeNull(); // rereading stayed off
+      const right = correctLabels(cards);
+      const labels = round === 0 ? right : ['A', 'B', 'C', 'D', 'E'];
+      total += poemsInRightGroup(right, labels);
+      answer(labels);
+      button('#submit-answer').click();
+      expect(root.querySelector('.round-points')!.textContent).toBe(`+${poemsInRightGroup(right, labels)} Point${poemsInRightGroup(right, labels) === 1 ? '' : 's'}`);
+      expect(root.textContent).not.toContain('does not change your score');
+      expect(root.querySelector('.where')!.textContent).toContain(`${total} Point`);
+      button('#next-round').click();
+    }
+    expect(root.querySelector('h1')!.textContent).toContain(`${total} of 10 Points`);
+    expect(root.querySelectorAll('.record-rounds li')).toHaveLength(2);
+    expect(root.querySelectorAll('.record-rounds .seal')).toHaveLength(1);
+    button('#replay-game').click();
+    expect(root.querySelector('.where')!.textContent).toContain('Round 1 of 2');
+    expect(root.querySelector('main .ja')!.textContent).toBe(generateGameRound(db, 'genji-game-1', 0)[0].poem.japanese.split('/').join(''));
+  });
+
+  it('Easy scores by points with its preset name in the bar', () => {
+    openStart('easy');
+    button('#start-button').click();
+    expect(root.querySelector('.where')!.textContent).toContain('Easy');
+    expect(root.querySelector('.where')!.textContent).toContain('0 Points');
   });
 });
 

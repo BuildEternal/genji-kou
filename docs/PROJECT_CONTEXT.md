@@ -2,8 +2,8 @@
 
 **Project owner:** Aaron Epshteyn (Boston University; Computer Science, Linguistics, and Japanese)  
 **Origin:** Creative final project for a course on *The Tale of Genji*, Fall 2026  
-**Document updated:** 2026-11-29<br>
-**Current stage:** Playable game over the full 795-waka collection, with Genji-kō patterns, Easy and Normal difficulties, seeds, and sound. The 15-exchange pilot has been retired.<br>
+**Document updated:** 2026-12-22<br>
+**Current stage:** Playable game over the full 795-waka collection, with Genji-kō patterns, Easy and Normal presets, a Customize screen, seeds, and sound. The 15-exchange pilot has been retired.<br>
 **Audience:** A developer or assistant who cannot see the original brainstorming and trial conversations.
 
 > **Instructions for the next developer:** Read this file first, then `../data/genji_buckets_README.md` (the poem database the game plays). Respect the distinctions between **[DECIDED]**, **[WORKING BASELINE]**, **[TENTATIVE]**, **[DEFERRED]**, and **[OPEN]** below. The owner wants to preserve the literary/game-design reasoning, not merely assemble a generic poem-matching app.
@@ -99,7 +99,7 @@ Group poems according to **documented exchanges**, not shared chapter, speaker i
 | A group is one thread of the conversation | **[DECIDED]** | Since 2026-12-04, poems are joined by edges (an earlier poem whose wording a later one takes up), and a group of two or more is a run in story order, each poem joined to the next. Two answers to one poem are not a group together unless they share wording with each other. A setting alone (such as Ise) does not make an edge. See `data/genji_buckets_README.md`. |
 | Difficulty must be controlled statistically | **[DECIDED as a goal]** | Randomness cannot be completely uncontrolled. Specific thresholds/features are not yet fixed. |
 | Traditional Genji-kō diagram presentation | **[DECIDED]** | Implemented: each round is one of the 52 patterns, drawn in code (`src/genjiko.ts`) with the first position on the right. |
-| Easy and Normal difficulties | **[DECIDED]** | Easy allows rereading poems while grouping; Normal keeps the no-backtracking memory challenge. |
+| Easy and Normal difficulties | **[DECIDED]** | Easy allows rereading poems while grouping; Normal keeps the no-backtracking memory challenge. Since 2026-12-22 both are presets of four settings (rounds, rereading, scoring, seed) that a Customize screen can change, and Easy uses points scoring. |
 | A hard mode with broader motif clusters | **[DEFERRED]** | Only if explicitly separated from 'true historical exchange' grouping; it changes the ground-truth definition. A first Hard mode that only lifted the same-chapter rule was removed on 2026-11-29: about 10% of its rounds differed from Normal, and players cannot see chapters during play. |
 
 ### Example answer semantics
@@ -298,7 +298,8 @@ Aaron's strongest forward-looking concern is the **algorithm choosing which poem
 - **Interaction:** the player reads all five poems one at a time, then colors five poem buttons into groups while the Genji-kō pattern draws itself. Easy allows rereading poems while grouping; Normal does not.
 - **Display:** English gloss first with the Japanese beneath. The shared words appear at the reveal in Japanese with an English rendering, marked inside the poems. Speakers, chapters and notes appear only after the answer.
 - **Diagrams:** all 52 traditional patterns, drawn in code, with each round's shape taken from the real Genji-kō draw.
-- **Game shape:** five rounds per game, a six-character seed that replays a game, no timer and no hints. Only an exact pattern scores (one 玉 per round).
+- **Game shape:** five rounds per game by default (1 to 10 in Customize), a six-character seed that replays a game, no timer and no hints. Normal scores only an exact pattern (one 玉 per round). Easy uses points scoring, which Aaron chose on 2026-12-22 to match how his Genji-kō workshop scored: a point for each poem in exactly the right group (the count already shown after each round), summed over the game.
+- **Home screen and menus (2026-12-22):** the home screen has no top bar, only a floating sound button, and offers Start Game, How to Play and Credits; the footer is gone. Start Game lists the presets in a column, then Begin or Customize. Customize starts from the chosen preset, has a preset dropdown, shows a reset arrow beside any changed value, and holds the only seed field. Switching presets moves values still at the old preset's default and keeps changed ones. How to Play holds the introduction, the three steps and the Practice Round. Paper is for what the player reads or fills in (poems, How to Play, Credits, Customize, the final record); the dark ground is for choosing and playing. Menus slide forward and back, and the 源氏香 title moves between the middle of the home screen and the top left corner, where it stays during play. The top bar is one lasting element with no outline: the round and score fade in when a game begins, change one part at a time, and fade out on the way home. Interface labels are in Title Case; anything longer is a sentence with a period. Explanations in Customize sit behind a `?`, so changing a setting never moves the layout. The smallest window the menus are designed for is about 360×550 (an iPhone SE or a common Android phone, less the browser's own bars). A wider plan for a no-scroll, game-like interface is being built one screen at a time.
 - **Practice round:** a fixed, unscored round (26, 644, 483, 645, 27).
 - **Sound and fonts:** Freesound recordings (CC0 and CC BY 4.0) and two OFL fonts, credited in `ASSETS.md` and the in-game credits. No AI-generated art.
 - **Database:** all 795 waka, grouped into buckets with hand-placed shared words, edges and highlights (`data/genji_buckets_README.md`).

@@ -29,10 +29,11 @@ describe('English glosses', () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
     mountGame(root, db);
     const cards = generateRound(db, 'genji-game-1#1');
-    root.querySelector<HTMLButtonElement>('#seed-button')!.click();
+    root.querySelector<HTMLButtonElement>('#start-menu')!.click();
+    root.querySelector<HTMLButtonElement>('#customize')!.click();
     root.querySelector<HTMLInputElement>('#seed')!.value = 'genji-game-1';
     root.querySelector<HTMLInputElement>('#seed')!.dispatchEvent(new Event('input'));
-    root.querySelector<HTMLButtonElement>('#play-seed')!.click();
+    root.querySelector<HTMLButtonElement>('#custom-begin')!.click();
     for (let i = 0; i < 5; i++) {
       expect(root.querySelector('blockquote')!.textContent).toBe(db.glosses.get(cards[i].poem.poem_id)!.english);
       expect(root.querySelectorAll('main .ja')).toHaveLength(1);
