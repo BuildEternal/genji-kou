@@ -505,8 +505,30 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
   .reread { min-height: 2.2rem; margin: 0; padding: .2rem .35rem; }
 }
 
+/* Reduced motion: things still fade in and out, but nothing slides, grows, spins or draws itself. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .genjikou.draw .stroke { stroke-dashoffset: 0; }
+  /* The same animations, without their movement. */
+  @keyframes screen-in-forward { from { opacity: 0; } }
+  @keyframes screen-in-back { from { opacity: 0; } }
+  @keyframes screen-out-forward { to { opacity: 0; } }
+  @keyframes screen-out-back { to { opacity: 0; } }
+  @keyframes slip-in { from { opacity: 0; } }
+  @keyframes slip-out { to { opacity: 0; } }
+  @keyframes pop-in { from { opacity: 0; } }
+  @keyframes pop-out { to { opacity: 0; } }
+  @keyframes fade-up { from { opacity: 0; } }
   .smoke { display: none; }
+  /* The title fades out of one place and into the other instead of traveling. */
+  .brand-ja { transition: opacity .3s ease .1s; }
+  .at-home .brand-ja { opacity: 0; transition: opacity .18s ease, visibility 0s .18s; }
+  .brand-en { transition-delay: .1s; }
+  .at-home .brand-en { transition-delay: 0s; }
+  .screen-home[class*="enter-"] :is(.title-ja, .title-en) { animation: fade-in .35s ease .1s both; }
+  .menu-screen.leaving .title-ja { visibility: visible; animation: fade-out .18s ease-out forwards; }
+  .seal.stamp { transform: rotate(-4deg); animation: fade-in .35s ease .1s both; }
+  .genjikou.draw .stroke { stroke-dasharray: none; stroke-dashoffset: 0; animation: fade-in .35s ease both; }
+  .dye { transition: background .25s, box-shadow .25s; }
+  .dye:is(:hover, :active, .pressed) { transform: none; }
+  .dropdown-list { translate: none; transition: opacity .16s, visibility 0s .16s; }
+  .dropdown button svg { transition: none; }
 }

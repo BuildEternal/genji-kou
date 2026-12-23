@@ -239,11 +239,11 @@ export function mountGame(root: HTMLElement, db: Database) {
     const old = read();
     // The final record shows the score itself, so the bar leaves it out there.
     where.innerHTML = keep([escape(roundLabel()), gameName(), ...(tutorial || phase === 'summary' ? [] : [scoreLabel()])]);
-    if (!animate || !motionAllowed()) return;
+    if (!animate || !canAnimate()) return;
     const now = read();
     now.forEach(({ el, value, start }, i) => {
       if (value !== old[i]?.value) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 100, easing: 'ease', fill: 'backwards' });
-      else if (start !== old[i].start) el.animate([{ transform: `translateX(${start - old[i].start}px)` }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+      else if (start !== old[i].start && motionAllowed()) el.animate([{ transform: `translateX(${start - old[i].start}px)` }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
     });
     old.filter(({ value }, i) => value !== now[i]?.value).forEach(({ el, right, top }) => {
       el.classList.add('gone');
@@ -264,7 +264,7 @@ export function mountGame(root: HTMLElement, db: Database) {
       bindTop();
     }
     const old = root.querySelector<HTMLElement>('main')!;
-    const spot = fadeOld && motionAllowed() ? old.getBoundingClientRect() : null;
+    const spot = fadeOld && canAnimate() ? old.getBoundingClientRect() : null;
     if (spot && window.scrollY > 40) root.querySelector('.top')!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); // it was scrolled away
     syncTop();
     const main = document.createElement('main');
@@ -507,13 +507,16 @@ export function mountGame(root: HTMLElement, db: Database) {
     return `<div class="veil"></div><div class="popup slip" role="dialog" aria-modal="true" aria-label="Poem ${i + 1}" tabindex="-1"><p class="slip-no">${i + 1}</p>${slip(cards[i].poem)}<div class="actions"><button type="button" class="secondary" id="close-popup">Close</button></div></div>`;
   }
 
-  // Play a short exit animation on the matched elements, then continue. Skipped where motion
-  // is reduced or unsupported, so the change is immediate there (and in tests).
-  const motionAllowed = () => typeof window.matchMedia === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Where the player asks for reduced motion, things still fade but nothing slides, grows or travels:
+  // the stylesheet swaps its slides for fades, and the movements made here ask motionAllowed first.
+  const canAnimate = () => typeof window.matchMedia === 'function'; // not in tests, where every change is immediate
+  const motionAllowed = () => canAnimate() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Play a short exit animation on the matched elements, then continue.
   let leaving = false;
   function leave(selector: string, then: () => void) {
     const els = [...root.querySelectorAll<HTMLElement>(selector)];
-    if (!motionAllowed() || els.length === 0) { then(); return; }
+    if (!canAnimate() || els.length === 0) { then(); return; }
     if (leaving) return;
     leaving = true;
     els.forEach(el => el.classList.add('leaving'));
@@ -552,7 +555,7 @@ export function mountGame(root: HTMLElement, db: Database) {
       enter = null;
       syncTop();
       old.before(screen); // first, so that looking up an id finds the new screen
-      if (motionAllowed()) {
+      if (canAnimate()) {
         old.classList.remove('enter-forward', 'enter-back');
         old.classList.add(`exit-${direction}`);
         handOver(old, screen);
