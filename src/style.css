@@ -10,7 +10,8 @@
 * { box-sizing: border-box; }
 button, input { font: inherit; }
 a { color: #514060; text-underline-offset: 4px; }
-button, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+html { touch-action: manipulation; } /* quick taps never zoom, wherever they land; pinching still does */
+button, label, .answer-board, .tray { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 button { border: 1px solid transparent; border-radius: 4px; padding: .8rem 1.4rem; font-weight: 600; min-height: 48px; }
 main { max-width: 1080px; margin: 0 auto; padding: 4rem 2rem 5rem; min-height: calc(100vh - 180px); }
 h1 { font-size: clamp(2.3rem, 5.4vw, 4rem); line-height: 1.16; letter-spacing: -.035em; margin: 1rem 0 1.6rem; }
@@ -360,7 +361,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 .dye-slot { display: grid; justify-items: center; gap: .35rem; }
 .dye { width: clamp(2.8rem, 12vw, 3.6rem); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; color: #fff; border: 2px solid rgba(255, 255, 255, .15); cursor: pointer; transition: transform .15s, background .25s, box-shadow .25s; }
 @media (hover: hover) { .dye:hover { transform: scale(1.06); } }
-.dye:active { transform: scale(.94); }
+.dye:active, .dye.pressed { transform: scale(.94); }
 .dye.empty { background: transparent; border: 2px dashed rgba(200, 163, 90, .55); }
 .dye { padding: 0; min-height: 0; line-height: 1; }
 .dye span { display: block; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }

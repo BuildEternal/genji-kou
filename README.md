@@ -92,6 +92,7 @@ and the full player flow in a simulated DOM.
 │   ├── buckets.ts                    # Bucket, shared-word and gloss schemas and checks
 │   ├── normalize.ts                  # Kana and English normalization for the echo check
 │   ├── sound.ts                      # Sound playback and the on/off setting
+│   ├── touch.ts                      # Taps and holds on phones; no zoom on quick taps
 │   ├── style.css                     # Game styles and fonts
 │   └── assets/                       # Fonts and sounds (see ASSETS.md)
 ├── tests/                            # Vitest tests

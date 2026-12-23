@@ -2,6 +2,7 @@ import { pieces, type Bucket, type Database, type Edge, type Piece } from './buc
 import { chapterEnglish, PATTERNS, patternFor, patternKey, patternSvg, type GenjiPattern } from './genjikou';
 import { correctLabels, edgesAmong, generateGameRound, scoreRound, type Card } from './round';
 import { play, preloadSound, setSoundEnabled, soundEnabled, warmUpSound } from './sound';
+import { onTouch, stopDoubleTapZoom } from './touch';
 import './style.css';
 
 // The game: a set of rounds (five by default), played like Genji-kō.
@@ -748,8 +749,21 @@ export function mountGame(root: HTMLElement, db: Database) {
     colors[i] = current === null ? (step === 1 ? 0 : DYES.length - 1) : (current + step + DYES.length) % DYES.length;
     const joined = colors.some((c, j) => j !== i && c === colors[i]);
     play(joined ? 'pluck' : 'click');
-    render(false);
-    root.querySelector<HTMLButtonElement>(`.dye[data-poem="${i}"]`)?.focus();
+    // Update the screen in place: the button must stay the same one while it is being pressed.
+    const next = document.createElement('template');
+    next.innerHTML = content();
+    const swap = (selector: string, change: (el: HTMLElement, to: HTMLElement) => void) =>
+      change(root.querySelector<HTMLElement>(`#main ${selector}`)!, next.content.querySelector<HTMLElement>(selector)!);
+    swap('.live-pattern', (el, to) => el.replaceChildren(...to.childNodes));
+    swap(`.dye[data-poem="${i}"]`, (el, to) => {
+      const pressed = el.classList.contains('pressed');
+      el.className = to.className;
+      el.classList.toggle('pressed', pressed);
+      el.title = to.title;
+      el.setAttribute('aria-label', to.getAttribute('aria-label')!);
+      el.replaceChildren(...to.childNodes);
+    });
+    swap('#submit-answer', (el, to) => { (el as HTMLButtonElement).disabled = (to as HTMLButtonElement).disabled; });
   }
 
   /** Bind a menu screen's own buttons; the header around it is bound once, in bind. */
@@ -797,12 +811,9 @@ export function mountGame(root: HTMLElement, db: Database) {
     });
     root.querySelectorAll<HTMLButtonElement>('.dye').forEach(button => {
       const i = Number(button.dataset.poem);
-      let longPress = false;
-      let timer: number | undefined;
-      button.addEventListener('click', () => { if (longPress) { longPress = false; return; } cycle(i, 1); });
-      button.addEventListener('contextmenu', event => { event.preventDefault(); if (!longPress) cycle(i, -1); });
-      button.addEventListener('touchstart', () => { timer = window.setTimeout(() => { longPress = true; cycle(i, -1); }, 550); }, { passive: true });
-      button.addEventListener('touchend', () => clearTimeout(timer));
+      button.addEventListener('click', () => cycle(i, 1));
+      button.addEventListener('contextmenu', event => { event.preventDefault(); cycle(i, -1); });
+      onTouch(button, () => cycle(i, 1), () => cycle(i, -1));
       button.addEventListener('keydown', event => {
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') { event.preventDefault(); cycle(i, event.key === 'ArrowUp' ? 1 : -1); }
       });
@@ -834,6 +845,7 @@ export function mountGame(root: HTMLElement, db: Database) {
   }
 
   preloadSound();
+  stopDoubleTapZoom(root);
   root.addEventListener('pointerdown', warmUpSound, { once: true });
   root.addEventListener('keydown', warmUpSound, { once: true });
   window.addEventListener('resize', () => { readingHeight = 0; measureReading(); });

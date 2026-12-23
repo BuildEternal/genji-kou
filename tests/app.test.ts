@@ -108,6 +108,32 @@ describe('game', () => {
     expect(root.querySelector('.dye[data-poem="0"]')!.className).toContain('dye-fuji');
   });
 
+  it('steps a color back once per hold and forward once per tap on a touch screen', () => {
+    vi.useFakeTimers();
+    try {
+      playSeed('genji-game-1');
+      readAll();
+      const dye = root.querySelector<HTMLButtonElement>('.dye[data-poem="0"]')!;
+      const touch = (type: string) => {
+        const finger = { clientX: 0, clientY: 0 };
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        Object.assign(event, { touches: type === 'touchend' ? [] : [finger], changedTouches: [finger] });
+        dye.dispatchEvent(event);
+        return event;
+      };
+      expect(touch('touchstart').defaultPrevented).toBe(true); // no text selection, menu or click from the browser
+      vi.advanceTimersByTime(3000);
+      expect(dye.className).toContain('dye-fuji');
+      touch('touchend');
+      expect(dye.className).toContain('dye-fuji');
+      touch('touchstart');
+      vi.advanceTimersByTime(100);
+      touch('touchend');
+      expect(dye.className).toContain('dye-ai');
+      expect(dye.isConnected).toBe(true); // the button under the finger is never replaced
+    } finally { vi.useRealTimers(); }
+  });
+
   it('plays five rounds, counts only exact patterns, and summarizes', () => {
     playSeed('genji-game-1');
     let expected = 0;
