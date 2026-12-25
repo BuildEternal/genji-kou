@@ -124,7 +124,7 @@ button.primary, button.secondary, .reread { text-box: trim-both cap alphabetic; 
 
 /* Home and its menus: one screen at a time, always exactly the height of the window. The heading
    and buttons stay put; if a small phone cannot fit the middle, only .menu-scroll scrolls. */
-#app:has(.stage-intro:not(.leaving)) { height: 100dvh; min-height: 0; overflow: hidden; }
+#app:has(:is(.stage-intro, .stage-reading, .stage-grouping):not(.leaving)) { height: 100dvh; min-height: 0; overflow: hidden; }
 button.brand { min-height: 0; padding: 0; background: none; border: 0; border-radius: 2px; font-family: var(--serif); font-weight: 400; cursor: pointer; }
 .brand > * { flex: none; }
 .brand-ja, .title-ja { white-space: nowrap; }
@@ -309,10 +309,6 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 /* Poem slips */
 .slip { position: relative; color: var(--ink); background: linear-gradient(180deg, var(--paper), var(--paper-2)); border-radius: 2px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(142, 116, 67, .35); padding: clamp(1.5rem, 4vw, 2.75rem); }
 .slip::before { content: ''; position: absolute; inset: .45rem; border: 1px solid rgba(142, 116, 67, .3); pointer-events: none; }
-.reading { position: relative; }
-.reading-body { display: flow-root; }
-.reading-probe { position: absolute; top: 0; left: 0; right: 0; visibility: hidden; pointer-events: none; }
-.reading .slip { max-width: 44rem; margin: 0 auto; }
 .slip-no { position: absolute; top: .9rem; left: 1.1rem; margin: 0; font: italic 1rem var(--serif); color: var(--gold-soft); }
 .slip-body { display: flex; gap: clamp(1rem, 4vw, 2.5rem); align-items: flex-start; }
 .slip .en { flex: 1; }
@@ -339,7 +335,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 @keyframes slip-out { to { opacity: 0; transform: translateX(1.5rem); } }
 
 /* Tray of five slots (right to left) */
-.tray { list-style: none; padding: 0; margin: 2rem auto 0; display: flex; justify-content: center; gap: 1.2rem; }
+.tray { list-style: none; padding: 0; margin: 0; display: flex; justify-content: center; gap: 1.2rem; }
 .tray li { width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; border: 1px dashed rgba(200, 163, 90, .4); color: var(--text-soft); font-size: .9rem; transition: all .3s; }
 .tray li.done { border-style: solid; background: rgba(200, 163, 90, .18); color: var(--text); }
 .tray li.now { border: 1px solid var(--gold); color: var(--night); background: var(--gold); box-shadow: 0 0 18px rgba(200, 163, 90, .6); }
@@ -347,13 +343,18 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 
 /* Answer board: live diagram over five dye buttons */
 .grouping { text-align: center; }
-.grouping h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 .5rem; }
-.grouping .lead { margin: 0 auto; }
-.answer-board { width: min(30rem, 100%); margin: 2rem auto 0; padding: 1.5rem 1.25rem 1.25rem; background: linear-gradient(180deg, var(--lacquer-2), var(--lacquer)); border: 1px solid rgba(200, 163, 90, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 20px 50px rgba(0, 0, 0, .5); }
-.live-pattern .genjikou { display: block; width: min(9rem, 45%); height: auto; margin: 0 auto; color: var(--gold); }
+.grouping h1 { font-size: clamp(1.7rem, 5vw, 2.8rem); line-height: 1.2; margin: 0; }
+.grouping .lead { margin: 0 auto; font-size: 1rem; line-height: 1.45; text-wrap: balance; }
+.by-touch { display: none; }
+.by-mouse { display: block; }
+@media (hover: none) { .by-touch { display: block; } .by-mouse { display: none; } }
+.answer-board { width: min(30rem, 100%); margin: 0 auto; padding: 1.25rem 1.25rem 1rem; background: linear-gradient(180deg, var(--lacquer-2), var(--lacquer)); border: 1px solid rgba(200, 163, 90, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 20px 50px rgba(0, 0, 0, .5); }
+.live-pattern .genjikou { flex: 0 1 12rem; min-height: 0; width: 100%; color: var(--gold); }
 .genjikou .stroke { transition: all .35s ease; }
 .genjikou .faint { opacity: .18; }
-.live-name { min-height: 3.2rem; margin: .5rem 0 1rem; display: grid; gap: .1rem; }
+/* Always the height of a pattern's name and its line of English, so that nothing moves when the name appears. */
+.live-name { flex: none; height: 3.4rem; margin: .6rem 0 .8rem; display: grid; align-content: center; line-height: 1.5rem; }
+.live-name [lang="ja"] { line-height: 1; }
 .pname { font-size: 1.25rem; color: var(--text); }
 .pname .romaji { font-style: italic; }
 .pgloss { font-size: .85rem; color: var(--text-soft); }
@@ -372,8 +373,8 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 .dye-matsuba { background: var(--matsuba); box-shadow: 0 0 16px rgba(62, 107, 63, .7); }
 .dye-fuji { background: var(--fuji); box-shadow: 0 0 16px rgba(138, 106, 168, .7); }
 .dye-no { font-size: .85rem; color: var(--text-soft); }
-.reread-row { margin-top: 1rem; }
-.reread { justify-self: center; font: .8rem var(--serif); color: var(--text-soft); background: transparent; border: 1px solid rgba(200, 163, 90, .3); border-radius: 999px; padding: .2rem .6rem; cursor: pointer; }
+.reread-row { margin-top: .7rem; }
+.reread { justify-self: center; font: .8rem var(--serif); color: var(--text-soft); background: transparent; border: 1px solid rgba(200, 163, 90, .3); border-radius: 999px; margin: 0; min-height: 2.4rem; padding: .2rem .7rem; cursor: pointer; }
 
 /* Popup (easy-mode reread) */
 .veil { position: fixed; inset: 0; background: rgba(8, 5, 4, .72); backdrop-filter: blur(3px); z-index: 10; animation: fade-in .3s ease both; }
@@ -384,7 +385,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes pop-in { from { opacity: 0; transform: scale(.97); } }
 @keyframes pop-out { to { opacity: 0; transform: scale(.98); } }
-.popup { position: fixed; z-index: 11; left: 50%; top: 50%; width: min(40rem, 100% - 2rem); max-height: calc(100vh - 2rem); overflow: auto; translate: -50% -50%; outline: none; }
+.popup { position: fixed; z-index: 11; left: 50%; top: 50%; width: min(40rem, 100% - 2rem); translate: -50% -50%; outline: none; }
 .popup .actions { margin: 1.5rem 0 0; }
 .popup .secondary { color: var(--ink); border-color: var(--gold-soft); }
 
@@ -487,22 +488,115 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
   .record-rounds li { gap: .6rem; }
 }
 
-/* Short phones: reading and grouping fit in the window, or nearly, with their button in view. */
-@media (max-width: 40rem) and (max-height: 46rem) {
-  .stage-reading, .stage-grouping { padding: .7rem 0; }
-  .stage-reading .actions, .stage-grouping .actions { margin: .9rem 0 0; }
-  .reading .slip { padding: 1.4rem 1.4rem 1rem; }
-  .reading .slip-body { gap: .6rem; }
-  .reading .slip blockquote { font-size: 1.2rem; margin: 0; }
-  .reading .tray { margin-top: .9rem; }
+/* Reading and grouping: always exactly the height of the window. What is around them has a fixed
+   height and the paper or the board takes the rest, so the size of everything depends only on the
+   window, never on the poem or the answer, and the button is in the same place on both. */
+main:is(.stage-reading, .stage-grouping) { flex: 1; min-height: 0; padding: .75rem 0 max(1.5rem, env(safe-area-inset-bottom)); }
+:is(.reading, .grouping) { --space: 1.25rem; display: flex; flex-direction: column; gap: var(--space); width: 100%; max-width: none; height: 100%; max-height: 40rem; }
+:is(.stage-reading, .stage-grouping):not(.leaving) { display: flex; align-items: center; }
+:is(.reading, .grouping) > * { flex: none; }
+:is(.reading, .grouping) .actions { margin: 0; }
+:is(.reading, .grouping) .actions button { min-width: 11rem; }
+:is(.reading, .grouping) .tip { width: 100%; margin: 0 auto; padding: .6rem .9rem; line-height: 1.45; text-align: left; }
+
+.reading-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space); }
+.tips { flex: none; display: grid; width: min(44rem, 100%); }
+.tips > * { grid-area: 1 / 1; }
+.tips .tip { max-width: none; }
+.tips .unseen { visibility: hidden; }
+.reading .slip { flex: 1; min-height: 0; width: min(44rem, 100%); display: grid; grid-template-rows: minmax(0, 1fr); }
+/* The poem sits in the middle of the paper. If the window is too small for a long one, it scrolls inside. */
+:is(.reading, .popup) .slip-body { align-items: safe center; justify-content: safe center; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--gold-soft) transparent; }
+:is(.reading .slip, .popup) blockquote { font-size: clamp(1.4rem, 3vw, 1.85rem); margin: 0; }
+:is(.reading .slip, .popup) .ja { flex: none; font-size: 1.3rem; max-height: none; }
+@container (max-width: 34rem) {
+  :is(.reading, .popup) .slip-body { flex-direction: column; gap: 1.5rem; } /* not column-reverse, whose overflow cannot be scrolled to */
+  :is(.reading .slip, .popup) .en { flex: none; order: 1; }
+}
+/* A reopened poem: one size of paper for every poem, with its button always in the same place. */
+.popup { height: min(30rem, 100dvh - 2rem); overflow: hidden; display: flex; flex-direction: column; }
+.popup .slip-body { flex: 1; min-height: 0; }
+.popup .actions { flex: none; }
+
+.answer-board { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.live-pattern { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.tip ~ .lead .goal { display: none; } /* the practice tip has just said it */
+.answer-board > :not(.live-pattern) { flex: none; }
+
+@media (max-width: 40rem) {
+  main:is(.stage-reading, .stage-grouping) { padding: .5rem 0 max(1rem, env(safe-area-inset-bottom)); }
+  :is(.reading, .grouping) { --space: 1rem; max-height: none; } /* the button at the bottom, within reach of a thumb */
+  .grouping { gap: .75rem; }
+  .grouping .lead { font-size: .95rem; }
+  .answer-board { padding: 1rem .75rem .8rem; }
+  .reread { padding-inline: .35rem; }
+}
+/* Short phones. */
+@media (max-width: 40rem) and (max-height: 42rem) {
+  :is(.reading, .grouping) { --space: .8rem; }
+  .grouping { gap: .6rem; }
+  .reading .slip { padding: 1.4rem; }
+  :is(.reading, .popup) .slip-body { gap: .8rem; }
+  :is(.reading .slip, .popup) blockquote { font-size: 1.2rem; }
+  :is(.reading .slip, .popup) .ja { font-size: 1.15rem; }
   .tray li { width: 2.2rem; height: 2.2rem; }
-  .grouping h1 { font-size: 1.45rem; margin-bottom: .3rem; }
+  .grouping h1 { font-size: 1.5rem; }
+  .reading .tips ~ .slip { padding-block: 1rem; }
+  .reading .tips ~ .slip blockquote { font-size: 1.1rem; line-height: 1.4; }
+  .reading .tips ~ .slip .ja { font-size: .95rem; }
   .grouping .lead { font-size: .9rem; line-height: 1.4; }
-  .answer-board { margin-top: .8rem; padding: .8rem .8rem .7rem; }
-  .live-pattern .genjikou { width: 5.5rem; }
-  .live-name { min-height: 3.1rem; margin: .3rem 0 .5rem; }
-  .reread-row { margin-top: .5rem; gap: .3rem; }
-  .reread { min-height: 2.2rem; margin: 0; padding: .2rem .35rem; }
+  :is(.reading, .grouping) .tip { font-size: .85rem; line-height: 1.35; padding: .4rem .7rem; }
+  .answer-board { padding-top: .8rem; }
+  .live-name { margin: .3rem 0 .5rem; }
+  .reread-row { margin-top: .4rem; }
+}
+/* A phone on its side: the paper or the board on one side, everything else beside it. */
+@media (min-width: 40.01rem) and (max-height: 30rem) {
+  main:is(.stage-reading, .stage-grouping) { padding: .25rem 0 max(.75rem, env(safe-area-inset-bottom)); }
+  :is(.reading, .grouping) { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; align-content: center; gap: .9rem 1.5rem; }
+  .reading { grid-template-rows: 1fr auto auto 1fr; }
+  .reading-body { grid-area: 1 / 1 / -1 / 2; height: 100%; }
+  .reading .tray { grid-area: 2 / 2; gap: .6rem; }
+  .reading .actions { grid-area: 3 / 2; }
+  .reading .slip { padding: 1.25rem 1.75rem 1.25rem 2.25rem; }
+  .tray li { width: 2.2rem; height: 2.2rem; }
+  :is(.reading, .grouping) .tip { font-size: .85rem; line-height: 1.35; padding: .4rem .7rem; }
+  :is(.reading, .popup) .slip-body { flex-direction: row; gap: 1.25rem; }
+  :is(.reading .slip, .popup) .en { flex: 1; order: 0; align-self: center; }
+  :is(.reading .slip, .popup) blockquote { font-size: 1.2rem; line-height: 1.4; }
+  :is(.reading .slip, .popup) .ja { font-size: 1.1rem; line-height: 1.75; }
+  .grouping { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: 1fr repeat(4, auto) 1fr; }
+  .grouping > * { grid-column: 1; }
+  .grouping > h1 { grid-row: 2; font-size: 1.6rem; }
+  .grouping > .tip { grid-row: 3; }
+  .grouping > .lead { grid-row: 4; font-size: .95rem; }
+  .grouping > .actions { grid-row: 5; }
+  .grouping > .answer-board { grid-area: 1 / 2 / -1 / 3; height: 100%; width: 100%; padding: .7rem 1rem .6rem; }
+  .dye { width: 3rem; }
+  .live-name { margin: .2rem 0 .3rem; }
+  .reread-row { margin-top: .3rem; }
+}
+@media (min-width: 40.01rem) and (max-width: 45rem) and (max-height: 30rem) {
+  .reading { grid-template-columns: minmax(0, 1fr) 11.5rem; column-gap: 1rem; }
+  .reading .tray { gap: .4rem; }
+  .tray li { width: 1.9rem; height: 1.9rem; }
+  .reading .slip { padding: 1.1rem 1.25rem 1.1rem 2.1rem; }
+  .reading .slip blockquote { font-size: 1.05rem; line-height: 1.35; }
+  .reading .slip .ja { font-size: 1rem; line-height: 1.6; }
+  .reading-body { gap: .6rem; }
+  .reading .tips ~ .slip { padding-block: .7rem; }
+  .reading .tips ~ .slip blockquote { font-size: 1rem; line-height: 1.3; }
+  .reading .tips ~ .slip .ja { font-size: .85rem; }
+  :is(.reading, .grouping) .tip { font-size: .8rem; line-height: 1.3; }
+  .grouping { row-gap: .6rem; }
+  .grouping > h1 { font-size: 1.4rem; }
+  .grouping > .lead { font-size: .9rem; line-height: 1.35; }
+}
+/* A short laptop window. */
+@media (min-width: 40.01rem) and (min-height: 30.01rem) and (max-height: 42rem) {
+  :is(.reading, .grouping) { --space: .8rem; }
+  .grouping h1 { font-size: 2rem; }
+  .reading .slip { padding-block: 1.5rem; }
 }
 
 /* Reduced motion: things still fade in and out, but nothing slides, grows, spins or draws itself. */
