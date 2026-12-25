@@ -63,6 +63,11 @@
   five-card uniqueness, singleton handling, pattern relabeling, and the player
   flow. Include invalid inputs and avoid tests that only duplicate
   implementation details.
+- After any change to `src/style.css` or to a screen's markup, also run
+  `npm run check:layout` before pushing. It fails if a screen shifts slightly at a
+  size named in an `@media` rule. Fix the rule (limit it to its screen, or make the
+  size change gradually with `clamp`, `dvh` or `--wide`); add a size to `SWITCHES`
+  only for a deliberate change of layout, and tell the project owner about it.
 - Run checks appropriate to the change (`npm test`, `npm run build`) and report
   results and gaps. For file moves, verify paths and unchanged source bytes.
   Schema tests establish neither literary nor scholarly accuracy.
