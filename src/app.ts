@@ -45,6 +45,8 @@ const icon = (paths: string, size = 16) => `<svg viewBox="0 0 16 16" width="${si
 const MINUS_ICON = icon('<path d="M3.5 8h9"/>');
 const PLUS_ICON = icon('<path d="M3.5 8h9M8 3.5v9"/>');
 const CHEVRON_ICON = icon('<path d="M4 6.25 8 10l4-3.75"/>');
+// "book-open" from Lucide (ISC License; see ASSETS.md), drawn with a thinner line.
+const BOOK_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>`;
 const HELP_ICON = icon('<path d="M5.8 6.1a2.2 2.2 0 1 1 3.3 1.9c-.75.43-1.1.8-1.1 1.55"/><path d="M8 11.9v.01" stroke-width="1.9"/>');
 // Code-drawn speaker; the waves hide and a cross shows when sound is off (CSS, by aria-pressed).
 const SOUND_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke-width="1.2"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>`;
@@ -68,7 +70,7 @@ const CREDITS = `<p class="credits-lead">A research prototype, made for a class 
 <li><span class="credit-what">Japanese</span><span><a href="https://github.com/notofonts/noto-cjk" target="_blank" rel="noopener noreferrer">Noto Serif JP</a> by Google, SIL Open Font License 1.1</span></li>
 </ul>
 <h2>Artwork</h2>
-<p>The Genji-kō patterns, smoke and seals are drawn in code.</p>`;
+<p>The Genji-kō patterns, smoke and seals are drawn in code. The book icon is from <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a>, ISC License.</p>`;
 
 /** The five dye colors of the answer buttons, with a numeral mark so color is never the only cue. */
 export const DYES = [
@@ -360,11 +362,11 @@ export function mountGame(root: HTMLElement, db: Database) {
       <section class="grouping">
         <h1 tabindex="-1">Group the Poems</h1>
         ${tip('Poems 1 and 5 share the evening-face flower, and poems 2 and 4 share snow on the pine. Poem 3 matches nothing. Give each group its own color.')}
-        <p class="lead"><span class="goal">Give poems that belong together the same color.</span> <span class="by-mouse">Click a circle for the next color, or right-click to go back.</span><span class="by-touch">Tap a circle for the next color, or hold it to go back.</span></p>
+        <p class="lead"><span class="goal">Give poems that belong together the same color.</span> <span class="by-mouse">Click a circle for the next color, or right-click to go back.</span><span class="by-touch">Tap a circle for the next color, or hold it to go back.</span>${settings.reread ? ` <span class="how-reread"><span class="by-mouse">Click</span><span class="by-touch">Tap</span> ${BOOK_ICON}<span class="sr-only">the book</span> to reread a poem.</span>` : ''}</p>
         <div class="answer-board">
           <div class="live-pattern" aria-live="polite">${patternSvg(groups, pattern ? `${pattern.ja} ${pattern.romaji}` : 'Your pattern so far', { wide: true, faint: empty })}<p class="live-name">${pattern ? patternName(pattern) : `<span class="pgloss">${empty.length === 5 ? 'Color all 5 poems.' : `Color ${empty.length} more poem${empty.length === 1 ? '' : 's'}.`}</span>`}</p></div>
           <div class="dye-row">${RIGHT_TO_LEFT.map(i => dyeButton(i)).join('')}</div>
-          ${settings.reread ? `<div class="reread-row">${RIGHT_TO_LEFT.map(i => `<button type="button" class="reread" data-poem="${i}" aria-label="Reread Poem ${i + 1}">Reread</button>`).join('')}</div>` : ''}
+          ${settings.reread ? `<div class="reread-row">${RIGHT_TO_LEFT.map(i => `<button type="button" class="reread" data-poem="${i}" aria-label="Reread Poem ${i + 1}" title="Reread Poem ${i + 1}">${BOOK_ICON}</button>`).join('')}</div>` : ''}
         </div>
         <div class="actions"><button id="submit-answer" class="primary" type="button" ${complete() ? '' : 'disabled'}>Submit</button></div>
       </section>`;

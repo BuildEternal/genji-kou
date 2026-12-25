@@ -205,11 +205,18 @@ describe('game', () => {
     expect(root.querySelector('.tips')).toBeNull();
   });
 
+  it('explains the reread icon when poems can be reopened', () => {
+    playSeed('genji-game-1', 'easy');
+    readAll();
+    expect(root.querySelector('.lead')!.textContent).toContain('to reread a poem.');
+  });
+
   it('normal mode gives no reread', () => {
     playSeed('genji-game-1');
     readAll();
     expect(root.querySelector('.reread')).toBeNull();
     expect(root.querySelector('.popup')).toBeNull();
+    expect(root.querySelector('.lead')!.textContent).not.toContain('reread');
   });
 
   it('runs an unscored practice round with tips, then starts the real game', () => {
