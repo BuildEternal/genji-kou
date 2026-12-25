@@ -63,22 +63,21 @@
   five-card uniqueness, singleton handling, pattern relabeling, and the player
   flow. Include invalid inputs and avoid tests that only duplicate
   implementation details.
-- The game has three layouts, and window sizes appear in `@media` rules only to choose
-  between them: narrow, `(width < 40rem)`; low, `(width >= 40rem) and (height < 38rem)`;
-  and the normal one. Do not add another size. Where something must differ more finely,
-  prefer one fixed value, then one `clamp`.
-- Text, gaps and paddings are full size in every window that has room for them. Let width
-  shrink something only below 40rem, starting from its full size there, and height only
-  where a screen must fit the window without scrolling.
+- Keep the layout rules few and simple. The game has three layouts, and window sizes appear
+  in `@media` rules only to choose between them: narrow, `(width < 40rem)`; low,
+  `(width >= 40rem) and (height < 38rem)`; and the normal one. Do not add another.
+- Within a layout, text, gaps and paddings have one fixed size. Do not add rules that only
+  make resizing smoother: a clean switch from one layout to the next is right. Only a poem's
+  paper and the board follow the window, and a poem's type follows its paper.
 - Each screen has its own file and its own stylesheet in `src/screens`. Everything in that
   stylesheet sits inside the screen's own class, so it cannot reach another screen
   (`tests/styles.test.ts` checks this). Put styles or code in `src/shared` only when more
   than one screen needs them, and remember that a change there can change every screen.
 - After any change to a stylesheet or to a screen's markup, run
   `npm run check:layout` before pushing. In every window size from the smallest
-  supported phone up, it fails if something is cut off, overlaps, sticks out, scrolls
-  when it should not, shifts slightly where a layout begins, or shrinks where there is room. Fix the cause; add a size
-  to `SWITCHES` only for a deliberate change of layout agreed with the project owner.
+  supported phone up, it fails if something is cut off, overlaps, sticks out or scrolls
+  when it should not, if a size changes within a layout, or if a rule is written for any
+  other window size. Fix the cause instead of adding a rule to cover it.
 - Run checks appropriate to the change (`npm test`, `npm run build`) and report
   results and gaps. For file moves, verify paths and unchanged source bytes.
   Schema tests establish neither literary nor scholarly accuracy.

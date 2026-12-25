@@ -1,5 +1,5 @@
 /* The top bar (top-bar.ts). */
-.top { --side: clamp(1rem, 9.375vw - 1.25rem, 2.5rem); --gap: .5rem; position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: var(--bar); padding: .5rem var(--side); }
+.top { --side: 2.5rem; --gap: .5rem; position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: var(--bar); padding: .5rem var(--side); }
 .top.in-game { position: relative; } /* long game pages carry it along as they scroll */
 .brand { display: flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; font-size: 1.55rem; letter-spacing: .15em; white-space: nowrap; }
 .brand [lang="ja"] { display: block; margin: 0; font-size: 1.35rem; line-height: 1; letter-spacing: .15em; text-box: trim-both text; }
@@ -12,7 +12,7 @@ button.brand { min-height: 0; padding: 0; background: none; border: 0; border-ra
 .brand-en { transition: opacity .25s ease .4s; } /* once the kanji have nearly landed */
 .at-home .brand-en { opacity: 0; transition: opacity .12s ease; }
 .at-home .brand-ja { visibility: hidden; }
-.where { position: absolute; right: calc(var(--side) + 2.5rem + var(--gap)); top: 50%; translate: 0 calc(-50% + .1em); max-width: calc(100% - 2 * var(--side) - 7.16rem - 2 * var(--gap)); font-size: clamp(.8rem, 3.5vw, .9rem); line-height: 1.4; text-align: right; color: var(--text-soft); opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s .18s; }
+.where { position: absolute; right: calc(var(--side) + 2.5rem + var(--gap)); top: 50%; translate: 0 calc(-50% + .1em); max-width: calc(100% - 2 * var(--side) - 7.16rem - 2 * var(--gap)); font-size: .9rem; line-height: 1.4; text-align: right; color: var(--text-soft); opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s .18s; }
 .in-game .where { opacity: 1; visibility: visible; transition: opacity .35s ease .1s, visibility 0s; }
 .where .gone { position: absolute; white-space: nowrap; }
 .icon-button { font: inherit; font-size: .85rem; color: var(--text-soft); background: transparent; border: 1px solid rgba(200, 163, 90, .35); border-radius: 999px; padding: .3rem .9rem; cursor: pointer; }
@@ -23,6 +23,8 @@ button.brand { min-height: 0; padding: 0; background: none; border: 0; border-ra
 .icon-button.sound[aria-pressed="false"] .mute { display: inline; }
 
 @media (width < 40rem) {
+  .top { --side: 1rem; }
+  .where { font-size: .8rem; }
   .in-game .brand-en { opacity: 0; transition: opacity .12s ease; } /* the round and score take its place */
 }
 

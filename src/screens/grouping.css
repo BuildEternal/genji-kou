@@ -1,9 +1,9 @@
 /* The answer: a circle for each poem on a board, under a live drawing of the pattern. */
 .grouping {
-  --least: 28rem; gap: clamp(.55rem, 5dvh - 1.25rem, 1rem); text-align: center;
+  --least: 28rem; gap: .75rem; text-align: center;
 
-  h1 { font-size: clamp(1.5rem, min(7.5vw - .2rem, 10dvh - 1.7rem), 2.8rem); line-height: 1.2; margin: 0; }
-  .lead { margin: 0 auto; font-size: clamp(.9rem, min(2.2dvh, 3.7vw), 1rem); line-height: 1.4; text-wrap: balance; }
+  h1 { font-size: var(--title); line-height: 1.2; margin: 0; }
+  .lead { margin: 0 auto; font-size: 1rem; line-height: 1.4; text-wrap: balance; }
   .lead > span { display: block; } /* a line for each instruction */
   .lead svg { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .1em; vertical-align: -.22em; }
   .tip ~ .lead .goal { display: none; } /* the practice tip has just said it */
@@ -22,7 +22,7 @@
   .live-name [lang="ja"] { line-height: 1; }
   .dye-row, .reread-row { display: grid; grid-template-columns: repeat(5, 1fr); }
   .dye-slot { display: grid; justify-items: center; gap: .35rem; }
-  .dye { width: clamp(2.8rem, 12vw, 3.6rem); min-height: 0; padding: 0; line-height: 1; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; color: #fff; border: 2px solid rgba(255, 255, 255, .15); cursor: pointer; transition: transform .15s, background .25s, box-shadow .25s; }
+  .dye { width: 3.6rem; min-height: 0; padding: 0; line-height: 1; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; color: #fff; border: 2px solid rgba(255, 255, 255, .15); cursor: pointer; transition: transform .15s, background .25s, box-shadow .25s; }
   @media (hover: hover) { .dye:hover { transform: scale(1.06); } }
   .dye:active, .dye.pressed { transform: scale(.94); }
   .dye.empty { background: transparent; border: 2px dashed rgba(200, 163, 90, .55); }
@@ -39,13 +39,18 @@
   @media (hover: hover) { .reread:hover { color: var(--gold); } }
   .reread svg { display: block; }
 
+  @media (width < 40rem) {
+    gap: .625rem;
+    .lead { font-size: .9rem; }
+    .dye { width: 3rem; }
+  }
   /* A low window: the board on the right, everything else on the left. */
   @media (width >= 40rem) and (height < 38rem) {
-    --least: 14.5rem; gap: min(.75rem, 2.2dvh) 1.5rem; grid-template: 1fr repeat(4, auto) 1fr / minmax(0, 1fr) minmax(0, 1.25fr);
+    --least: 14.5rem; gap: .5rem 1.5rem; grid-template: 1fr repeat(4, auto) 1fr / minmax(0, 1fr) minmax(0, 1.25fr);
     > * { grid-column: 1; }
     > h1 { grid-row: 2; }
     > .tip { grid-row: 3; }
-    > .lead { grid-row: 4; }
+    > .lead { grid-row: 4; font-size: .9rem; }
     > .actions { grid-row: 5; }
     > .answer-board { grid-area: 1 / 2 / -1 / 3; align-self: center; height: 100%; max-height: 26rem; width: 100%; padding: .7rem 1rem .6rem; }
     .dye { width: 3rem; }

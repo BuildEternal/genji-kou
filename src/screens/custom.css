@@ -66,7 +66,7 @@
 
   @media (width < 40rem) {
     .actions { width: min(30rem, 100%); }
-    .custom-form { --control: clamp(7.25rem, 33.5vw, 8.5rem); padding: .85rem .75rem; }
+    .custom-form { --control: 7.5rem; padding: .85rem .75rem; }
     .menu-scroll { padding: 0 .4rem; }
     .field { font-size: 1rem; gap: .35rem; }
     .row { gap: .15rem; grid-template-columns: 1fr 1.75rem var(--control); }

@@ -3,9 +3,8 @@
 main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; padding: var(--bar) 0 max(1rem, env(safe-area-inset-bottom)); }
 .menu-screen { grid-area: 1 / 1; position: relative; width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .menu-screen > * { flex: none; }
-/* In low windows, sizes and spacing tighten little by little, never all at once at some height. */
-.menu-screen > h1 { font-size: clamp(1.5rem, min(5vw + .8rem, 7.4dvh), 2.8rem); margin: 0 0 min(1.1rem, 2.9dvh); }
-.menu-screen .actions { width: 100%; gap: .6rem; margin: min(1.4rem, 3.7dvh) 0 0; }
+.menu-screen > h1 { font-size: var(--title); margin: 0 0 1.1rem; }
+.menu-screen .actions { width: 100%; gap: .6rem; margin: 1.4rem 0 0; }
 .menu-screen .actions button { min-width: 9.5rem; }
 .menu-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--gold-soft) transparent; }
 /* The paper on a menu. Its frame holds still and the text or the form scrolls inside it. */
@@ -15,7 +14,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 .page h2 { margin: 1.1rem 0 .3rem; font: 600 .8rem var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--gold-soft); }
 .page p, .page li { font-size: .95rem; line-height: 1.55; margin: .3rem 0; }
 .slip.page { width: min(40rem, 100%); padding: .8rem .6rem 1.1rem; }
-.slip.page .menu-scroll { padding-top: .7rem; padding-inline: clamp(.9rem, 6.875vw - .75rem, 2rem); }
+.slip.page .menu-scroll { padding-top: .7rem; padding-inline: 2rem; }
 /* Long text fades out at the edges it scrolls past; its padding keeps the first and last lines clear of the fade. */
 .slip.page .menu-scroll { padding-bottom: 1.25rem; mask-image: linear-gradient(transparent, #000 .7rem calc(100% - 1.25rem), transparent); }
 .page .menu-scroll > :first-child { margin-top: 0; }
@@ -37,8 +36,13 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 
 /* Phones. The smallest window aimed at is 360 by 550: a 360 by 640 phone, or an iPhone SE, less the browser's own bars. */
 @media (width < 40rem) {
+  .slip.page .menu-scroll { padding-inline: 1rem; }
   .menu-screen .actions { flex-wrap: nowrap; }
   .menu-screen .actions button { min-width: 0; flex: 1 1 0; padding-inline: .5rem; }
+}
+@media (width >= 40rem) and (height < 38rem) {
+  .menu-screen > h1 { margin-bottom: .5rem; }
+  .menu-screen .actions { margin-top: .75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

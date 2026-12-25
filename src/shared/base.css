@@ -38,6 +38,7 @@ html { color-scheme: dark; }
 }
 #app {
   --bar: 3.75rem; /* the top bar */
+  --title: 2.5rem; /* the size of a screen's title */
   min-height: 100vh;
   min-height: 100dvh; /* a phone's window without its browser bars */
   position: relative;
@@ -46,6 +47,8 @@ html { color-scheme: dark; }
   color: var(--text);
   font: 400 1.125rem/1.6 var(--serif);
 }
+@media (width < 40rem) { #app { --title: 1.75rem; } }
+@media (width >= 40rem) and (height < 38rem) { #app { --title: 1.5rem; } }
 /* The glow belongs to the window, not the page, so it stays the same from one screen to the next. */
 body::before {
   content: '';

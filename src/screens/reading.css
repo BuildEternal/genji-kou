@@ -22,7 +22,7 @@
 
   /* A low window: the paper on the left, everything else on the right. */
   @media (width >= 40rem) and (height < 38rem) {
-    --least: 13rem; gap: min(.75rem, 2.2dvh) 1.5rem; grid-template: 1fr auto auto 1fr / minmax(0, 1fr) 14rem;
+    --least: 13rem; gap: .5rem 1.5rem; grid-template: 1fr auto auto 1fr / minmax(0, 1fr) 14rem;
     .reading-body { grid-area: 1 / 1 / -1 / 2; height: 100%; gap: .75rem; }
     .tray { grid-area: 2 / 2; gap: .5rem; }
     .actions { grid-area: 3 / 2; }
