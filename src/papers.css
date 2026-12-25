@@ -1,22 +1,36 @@
-/* Paper scans for everything the player reads or fills in (see ASSETS.md). --sheet is the scan and
-   --veil a wash of the paper colour over it, stronger where there is more text to read. */
-[data-paper='marbled'] { --sheet: url('./assets/papers/marbled-4.webp'); --veil: rgba(241, 231, 211, .18); --veil-text: rgba(241, 231, 211, .4); }
-[data-paper='marbled'] [data-sheet='1'] { --sheet: url('./assets/papers/marbled-1.webp'); }
-[data-paper='marbled'] [data-sheet='2'] { --sheet: url('./assets/papers/marbled-2.webp'); }
-[data-paper='marbled'] [data-sheet='3'] { --sheet: url('./assets/papers/marbled-3.webp'); }
-[data-paper='marbled'] [data-sheet='5'] { --sheet: url('./assets/papers/marbled-5.webp'); }
-[data-paper='mist'] { --sheet: url('./assets/papers/gold-mist.webp'); --veil: rgba(241, 231, 211, .15); --veil-text: rgba(241, 231, 211, .3); --at: center 74%; } /* the band of gold sits along the bottom */
-[data-paper='border'] { --sheet: url('./assets/papers/plain.webp'); --veil: transparent; --veil-text: transparent; }
-
-:root:not([data-paper='plain']) :is(.slip, .record) { background: linear-gradient(var(--veil), var(--veil)), var(--sheet) var(--at, center) / cover, var(--paper); }
-:root:not([data-paper='plain']) :is(.slip.page, .slip.custom-form, .record) { background-image: linear-gradient(var(--veil-text), var(--veil-text)), var(--sheet); }
-/* The scans have their own edges and age, so the drawn inner line goes. Secondary text is darker,
-   because the scans are darker than the flat paper was. */
+/* Paper behind everything the player reads or fills in (see ASSETS.md). It is always shown at one
+   size, never stretched to fit: 1475 x 820 px, from a file that matches the screen's pixel density. */
+:root:not([data-paper='plain']) :is(.slip, .record) {
+  background: var(--paper) var(--at, 90% 100%) / 1475px 820px url('./assets/papers/washi-2x.webp');
+  background-image: image-set(url('./assets/papers/washi-1x.webp') 1x, url('./assets/papers/washi-2x.webp') 2x, url('./assets/papers/washi-3x.webp') 3x);
+  --ink-soft: #4a3b31; --gold-soft: #6b5226; /* a little darker than on the flat paper, which was lighter */
+}
 :root:not([data-paper='plain']) :is(.slip, .record)::before { content: none; }
-:root:not([data-paper='plain']) :is(.slip, .record) { --ink-soft: #4a3b31; --gold-soft: #6b5226; }
+/* The final record is narrow and tall (1018 px after ten rounds), so it gets the same sheet turned on its side. */
+:root:not([data-paper='plain']) .record {
+  background-size: 600px 1100px; background-position: center;
+  background-image: image-set(url('./assets/papers/washi-tall-2x.webp') 2x, url('./assets/papers/washi-tall-3x.webp') 3x);
+}
+/* Each poem of a round lies on its own part of the sheet, by its position alone, so it hints at nothing. */
+[data-sheet='1'] { --at: 90% 100%; }
+[data-sheet='2'] { --at: 10% 60%; }
+[data-sheet='3'] { --at: 100% 40%; }
+[data-sheet='4'] { --at: 60% 0%; }
+[data-sheet='5'] { --at: 0% 0%; }
 
-/* The flecked border is the album's own mount, cut into corners and sides that repeat to fit. */
-[data-paper='border']:root:root :is(.slip, .record)::before { --rim: .7rem; content: ''; inset: 0; border: var(--rim) solid transparent; border-image: url('./assets/papers/flake-frame.webp') 52 / var(--rim) round; }
+/* The gold-flaked rim. Each side is 920 or 1060 px of real strip before anything repeats. */
+[data-paper='border']:root:root :is(.slip, .record)::before { --rim: 12px; content: ''; inset: 0; border: var(--rim) solid transparent; border-image: url('./assets/papers/gold-rim.webp') 36 / var(--rim) repeat; }
 
-/* A thin tab on the left edge, where it covers no button at any size. */
+/* Marbled poem paper, on poems only: one sheet of the Genji album for each position in the round. */
+[data-paper='marbled'] { --sheet-1: url('./assets/papers/marbled-1.webp'); --sheet-2: url('./assets/papers/marbled-2.webp'); --sheet-3: url('./assets/papers/marbled-3.webp'); --sheet-4: url('./assets/papers/marbled-4.webp'); --sheet-5: url('./assets/papers/marbled-5.webp'); }
+[data-paper='marbled'] [data-sheet='1'] { --sheet: var(--sheet-1); }
+[data-paper='marbled'] [data-sheet='2'] { --sheet: var(--sheet-2); }
+[data-paper='marbled'] [data-sheet='3'] { --sheet: var(--sheet-3); }
+[data-paper='marbled'] [data-sheet='4'] { --sheet: var(--sheet-4); }
+[data-paper='marbled'] [data-sheet='5'] { --sheet: var(--sheet-5); }
+[data-paper='marbled']:root:root .slip[data-sheet] { --veil: rgba(241, 231, 211, .25); background: linear-gradient(var(--veil), var(--veil)), var(--sheet) center / 760px 826px, var(--paper); }
+[data-paper='marbled']:root:root .slip.small[data-sheet] { background-size: auto, 920px 1000px, auto; }
+@media (max-width: 40rem) { [data-paper='marbled']:root:root .slip[data-sheet]:is(.slip, .small) { background-size: auto, 560px 609px, auto; } }
+
+/* TRIAL ONLY. A thin tab on the left edge, where it covers no button at any size. */
 .paper-picker { position: fixed; z-index: 20; left: 0; top: 50%; translate: 0 -50%; min-height: 0; padding: .7rem .1rem; font: .7rem/1 var(--serif); writing-mode: vertical-rl; color: var(--text); background: var(--lacquer); border: 1px solid var(--gold-soft); border-left: 0; border-radius: 0 6px 6px 0; cursor: pointer; }

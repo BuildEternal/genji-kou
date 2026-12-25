@@ -2,13 +2,9 @@
 // its line in main.ts and the losing papers in papers.css and assets/papers once one is chosen.
 import './papers.css';
 
-const PAPERS = [['marbled', 'Ink-Marbled'], ['mist', 'Gold Mist'], ['border', 'Gold-Flake Border'], ['plain', 'Current']] as const;
-
-// Load every sheet up front, so a paper never pops in after its text.
-const FILES = import.meta.glob('./assets/papers/*.webp', { eager: true, query: '?url', import: 'default' });
+const PAPERS = [['border', 'Plain With Gold Border'], ['washi', 'Plain'], ['marbled', 'Marbled Poems, Plain Menus'], ['plain', 'Current']] as const;
 
 export function mountPaperPicker() {
-  for (const url of Object.values(FILES)) new Image().src = url as string;
   const asked = new URLSearchParams(location.search).get('paper');
   let at = Math.max(0, PAPERS.findIndex(([id]) => id === asked));
   const button = document.createElement('button');
