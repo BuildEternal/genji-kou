@@ -425,7 +425,7 @@ export function mountGame(root: HTMLElement, db: Database) {
             <h2><span class="keep" lang="ja">${escape(first.chapter_title_ja)}</span> <span class="fine">${keepText(`${chapterEnglish(first.chapter_number)} · Chapter ${first.chapter_number}`)}</span></h2>
             <p class="context">${escape(bucket.context)}</p>
             ${edges.length ? sharedWording(bucket, edges) : '<p class="fine">No other poem in this round belongs with this one.</p>'}
-            <div class="revealed">${selected.map(({ card, index }) => `<div class="slip small"><p class="slip-no">${index + 1}</p>${slip(card.poem, `${noteFor(card.poem)}<p class="attribution">${escape(card.poem.speaker)} · <a href="${escape(card.poem.original_page_url)}" target="_blank" rel="noopener noreferrer">Source Text</a> · Poem ${card.poem.poem_id}</p>`, card)}</div>`).join('')}</div>
+            <div class="revealed">${selected.map(({ card, index }) => `<div class="slip small" data-sheet="${index + 1}"><p class="slip-no">${index + 1}</p>${slip(card.poem, `${noteFor(card.poem)}<p class="attribution">${escape(card.poem.speaker)} · <a href="${escape(card.poem.original_page_url)}" target="_blank" rel="noopener noreferrer">Source Text</a> · Poem ${card.poem.poem_id}</p>`, card)}</div>`).join('')}</div>
           </article>`;
         }).join('')}</div>
         <details class="chart"><summary>All 52 Patterns</summary><p class="fine">Gold: the incense. Dashed: your answer.</p><div class="chart-grid">${PATTERNS.map(p => {
@@ -461,7 +461,7 @@ export function mountGame(root: HTMLElement, db: Database) {
   // a round so the space below can be reserved for the tallest, keeping the controls still.
   function readingSlip(i: number, animate: boolean) {
     const tipText = i === 0 ? `Read the poem and notice its wording and imagery. ${settings.reread ? 'In this game you can reopen it while grouping.' : 'Once you continue, you will not see it again until the answer.'}` : i === 4 ? `Last poem. Next you color all five${settings.reread ? '' : ' from memory'}.` : 'Does this poem echo the wording or imagery of one you have read? Some poems match nothing.';
-    return `${tip(tipText)}<article class="slip${animate ? ' unfold' : ''}"><p class="slip-no">${i + 1}</p>${slip(cards[i].poem)}</article>`;
+    return `${tip(tipText)}<article class="slip${animate ? ' unfold' : ''}" data-sheet="${i + 1}"><p class="slip-no">${i + 1}</p>${slip(cards[i].poem)}</article>`;
   }
 
   function measureReading() {
@@ -504,7 +504,7 @@ export function mountGame(root: HTMLElement, db: Database) {
   }
 
   function popupHtml(i: number) {
-    return `<div class="veil"></div><div class="popup slip" role="dialog" aria-modal="true" aria-label="Poem ${i + 1}" tabindex="-1"><p class="slip-no">${i + 1}</p>${slip(cards[i].poem)}<div class="actions"><button type="button" class="secondary" id="close-popup">Close</button></div></div>`;
+    return `<div class="veil"></div><div class="popup slip" data-sheet="${i + 1}" role="dialog" aria-modal="true" aria-label="Poem ${i + 1}" tabindex="-1"><p class="slip-no">${i + 1}</p>${slip(cards[i].poem)}<div class="actions"><button type="button" class="secondary" id="close-popup">Close</button></div></div>`;
   }
 
   // Where the player asks for reduced motion, things still fade but nothing slides, grows or travels:

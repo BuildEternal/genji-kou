@@ -2,7 +2,7 @@
 
 Project rule (AGENTS.md): no AI-generated artistic assets. Every asset below was made by a
 person, found online, and is used under its license. Visual elements (diagrams, smoke, slips,
-seal, colours) are CSS and code-drawn SVG, not image files.
+seal, colours) are CSS and code-drawn SVG, not image files, except the papers listed below.
 
 ## Sounds (`src/assets/sounds/`)
 
@@ -29,6 +29,19 @@ texts sit next to the font files.
 | --- | --- | --- |
 | `noto-serif-jp-500.woff2`, `noto-serif-jp-700.woff2` | [Noto Serif JP](https://github.com/notofonts/noto-cjk) by Google (subset to the characters the game uses, including the 〱 repeat mark; `scripts/subset_fonts.py`) | OFL 1.1 (`OFL-NotoSerifJP.txt`) |
 | `newsreader.woff2`, `newsreader-italic.woff2` | [Newsreader](https://github.com/productiontype/Newsreader) by Production Type (Latin subset with macrons; `scripts/subset_fonts.py`) | OFL 1.1 (`OFL-Newsreader.txt`) |
+
+## Papers (`src/assets/papers/`): candidates on trial, only the chosen one will stay
+
+All are photographs from the Smithsonian's National Museum of Asian Art, Freer Gallery of Art
+Collection, marked CC0 in the museum's records and downloaded from the Smithsonian Open Access bucket
+(`smithsonian-open-access.s3-us-west-2.amazonaws.com/media/fs/<image>.jpg`). Each was cropped, only
+ever scaled down, and lightened a little. No AI tool was used on any of them.
+
+| File | Original | Image | Further changes |
+| --- | --- | --- | --- |
+| `washi-*.webp` (one sheet at three pixel densities; `tall` is turned on its side) | [The Calligrapher](https://asia.si.edu/object/F1904.214/), Katsushika Hokusai (1760-1849), F1904.214 | FS-F1904.214_001, the empty paper above the figure (5900 x 3280 px) | Brown age spots faded, large uneven patches evened out, color warmed; the fibers are untouched |
+| `gold-rim.webp` | [Album of twenty-four paintings](https://asia.si.edu/object/F1904.119/), school of Kano Tan'yu, 17th century, F1904.119 | FS-7007_03 to FS-7010_01 | Strips of the gold-flaked mount from the edges of several pages, matched in tone and joined end to end where there are no flakes |
+| `marbled-1.webp` to `marbled-5.webp` | [Album of paintings and calligraphy depicting scenes from *The Tale of Genji*](https://asia.si.edu/object/F1932.27.1-30/), Tosa Mitsunori (1583-1638) and court calligraphers, early 17th century, F1932.27.1-30 | FS-8192_21, FS-8192_22, FS-8192_09, FS-8193_13, FS-8193_15 | The calligraphy was removed: the brush strokes (about 5 to 6% of each page) were filled from the paper around them with OpenCV's `inpaint` (Telea's method, 2004), with grain copied from the same page |
 
 ## Images
 
