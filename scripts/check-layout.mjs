@@ -1,14 +1,17 @@
 /**
- * Finds places where a screen shifts a little for no visible reason as the window is resized.
+ * Checks every screen of the game in thousands of window sizes, in two ways.
  *
- * Everything on a page changes smoothly with the window except at the sizes named in a CSS @media
+ * 1. Fit: in every window from the smallest supported size up, nothing is cut off, overlaps, or
+ * makes a one-window screen scroll.
+ *
+ * 2. Shifts: no screen moves a little for no visible reason as the window is resized. Everything on a page changes smoothly with the window except at the sizes named in a CSS @media
  * rule. So at each of those sizes, on every screen, this lays the page out twice in the same window:
  * once as the rules just below that size would, once as the rules just above it do. Then one of these
  * must be true:
  *   - nothing moves, or
  *   - the screen really is rearranged there, and the size is listed for it in SWITCHES.
  * A shift of a few pixels is always a mistake: usually a rule for one screen that reaches another, or
- * a size that should have changed gradually (clamp, dvh, --wide).
+ * a size that should have changed gradually (clamp, dvh).
  *
  * Usage: npm run check:layout [screen ...]
  * It needs Chrome; set CHROME_PATH if it is not installed in the usual place.
@@ -18,23 +21,25 @@ import { createServer } from 'vite';
 
 /** The window sizes, in px, from which each screen is laid out differently. Add one only on purpose. */
 const SWITCHES = {
-  home: ['481 tall'],
-  'how to play': ['641 wide'],
-  credits: ['641 wide'],
-  start: ['481 tall'],
-  customize: ['641 wide'],
-  reading: ['440 wide', '641 wide', '481 tall', '609 tall'],
-  'practice reading': ['440 wide', '641 wide', '481 tall', '609 tall'],
-  grouping: ['560 wide', '609 tall'],
-  'grouping on Normal': ['560 wide', '609 tall'],
-  'practice grouping': ['560 wide', '609 tall'],
-  'reopened poem': ['560 wide', '609 tall'], // the grouping screen behind it
-  results: ['641 wide'],
+  home: ['640 wide', '608 tall'],
+  'how to play': ['640 wide'],
+  credits: ['640 wide'],
+  start: ['640 wide', '608 tall'],
+  customize: ['640 wide'],
+  reading: ['640 wide', '608 tall'],
+  'practice reading': ['640 wide', '608 tall'],
+  grouping: ['640 wide', '608 tall'],
+  'grouping on Normal': ['640 wide', '608 tall'],
+  'practice grouping': ['640 wide', '608 tall'],
+  'reopened poem': ['640 wide', '608 tall'], // the grouping screen behind it
+  results: ['640 wide'],
   'final record': [],
 };
 const NOTHING = 0.75; // px: less than this cannot be seen
 const REARRANGED = 40; // px: a real change of layout moves something at least this far
 const STEP = 5; // px between the windows tried in the other direction
+/** The windows that must fit: the smallest phone less its browser's bars, upright and on its side. */
+const SMALLEST = [[360, 550], [640, 330]];
 
 const click = async (page, selector, times = 1) => {
   for (let i = 0; i < times; i++) {
@@ -89,9 +94,11 @@ function compareSides({ step }) {
   };
   for (const sheet of doc.styleSheets) collect(sheet.cssRules);
   const rem = parseFloat(win.getComputedStyle(doc.documentElement).fontSize);
-  /** The first whole pixel on the far side of each size the rules name. */
-  const edges = axis => [...new Set(rules.flatMap(({ text }) => [...text.matchAll(new RegExp(`(min|max)-${axis}: ([\\d.]+)(rem|px)`, 'g'))]
-    .map(([, end, value, unit]) => { const px = value * (unit === 'rem' ? rem : 1); return end === 'min' ? Math.ceil(px) : Math.floor(px) + 1; })))];
+  /** The first whole pixel on the far side of each size the rules name, as in (width < 40rem). */
+  const edges = axis => [...new Set(rules.flatMap(({ text }) => [...text.matchAll(new RegExp(`${axis} ([<>]=?) ([\\d.]+)rem`, 'g'))]
+    .map(([, sign, value]) => (sign === '<' || sign === '>=' ? Math.ceil(value * rem) : Math.floor(value * rem) + 1))))];
+  const odd = rules.find(({ text }) => !/^\((width|height) [<>]=? [\d.]+rem\)( and \((width|height) [<>]=? [\d.]+rem\))?$/.test(text));
+  if (odd) throw new Error(`Write window sizes as (width < 40rem), not as ${odd.text}`);
 
   const seen = [...doc.querySelectorAll('body *')].filter(el => !el.ownerSVGElement && !el.closest('.smoke, .leaving') && el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
   const name = el => (el.id ? `#${el.id}` : el.classList[0] ? `.${el.classList[0]}` : el.localName);
@@ -121,6 +128,51 @@ function compareSides({ step }) {
   return found;
 }
 
+/** Runs in the browser, after compareSides. Returns what does not fit, and in which windows. */
+function findMisfits({ smallest }) {
+  const frame = document.querySelector('iframe');
+  const { contentDocument: doc, contentWindow: win } = frame;
+  const root = doc.querySelector('.popup') ?? doc.querySelector('#app');
+  const oneWindow = !doc.querySelector('.stage-results, .stage-summary');
+  const scroller = el => el.parentElement.closest('.menu-scroll, .slip-body');
+  const hasText = el => [...el.childNodes].some(node => node.nodeType === 3 && node.data.trim());
+  const visible = el => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  const block = el => { while (win.getComputedStyle(el).display === 'inline') el = el.parentElement; return el; }; // a wrapped line's own box says little
+  const pieces = [...new Set([...root.querySelectorAll('*')].filter(el => !el.ownerSVGElement && !el.closest('.leaving, .sr-only') && (hasText(el) || el.localName === 'svg') && visible(el)).map(block))];
+  const inside = [...root.querySelectorAll('*')].filter(el => !el.ownerSVGElement && !el.closest('.leaving, .sr-only') && visible(el)
+    && win.getComputedStyle(el).display !== 'inline' && /static|relative/.test(win.getComputedStyle(el).position) && win.getComputedStyle(el.parentElement).display !== 'inline'
+    && !(parseFloat(win.getComputedStyle(el).marginRight) < 0)); // a negative margin is on purpose
+  const name = el => `${el.classList[0] ? `.${el.classList[0]}` : el.localName}${hasText(el) ? ` "${el.textContent.trim().slice(0, 16)}"` : ''}`;
+  const pairs = pieces.flatMap((a, i) => pieces.slice(i + 1).filter(b => !a.contains(b) && scroller(a) === scroller(b)).map(b => [a, b]));
+
+  const found = new Map();
+  for (let width = 360; width <= 1920; width += width < 800 ? 10 : 80) for (let height = 330; height <= 1100; height += height < 700 ? 10 : 50) {
+    if (!smallest.some(([w, h]) => width >= w && height >= h)) continue;
+    frame.style.width = `${width}px`;
+    frame.style.height = `${height}px`;
+    const report = what => found.set(what, [...(found.get(what) ?? []), `${width}x${height}`]);
+    const box = new Map(pieces.map(el => [el, el.getBoundingClientRect()]));
+    for (const [el, r] of box) {
+      if (!r.width) continue;
+      if (r.left < -1 || r.right > doc.documentElement.clientWidth + 1) report(`${name(el)} is cut off at the side`);
+      if (oneWindow && !scroller(el) && (r.top < -1 || r.bottom > height + 1)) report(`${name(el)} is cut off at the top or bottom`);
+      if (el.localName === 'button' && el.scrollWidth > el.clientWidth + 1) report(`${name(el)} is too wide for its button`);
+    }
+    for (const el of inside) {
+      const r = el.getBoundingClientRect(), outer = el.parentElement.getBoundingClientRect();
+      if (r.width && (r.left < outer.left - 1 || r.right > outer.right + 1)) report(`${name(el)} sticks out of ${name(el.parentElement)}`);
+    }
+    for (const [a, b] of pairs) {
+      const p = box.get(a), q = box.get(b);
+      if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1 && visible(a) && visible(b)) report(`${name(a)} overlaps ${name(b)}`);
+    }
+    for (const el of root.querySelectorAll('.stage:not(.leaving), .reading .slip-body, .slip-body')) {
+      if (oneWindow && el.scrollHeight > el.clientHeight + 1) report(`.${el.classList[0]} scrolls`);
+    }
+  }
+  return [...found];
+}
+
 const wanted = process.argv.slice(2);
 const names = Object.keys(SCREENS).filter(screen => !wanted.length || wanted.includes(screen));
 if (!names.length) throw new Error(`Unknown screen. Choose from: ${Object.keys(SCREENS).join(', ')}`);
@@ -144,6 +196,7 @@ try {
       await game.waitForSelector(SHOWS[screen], { timeout: 5000 });
       await page.waitForTimeout(1000); // until the last screen has faded out
       const results = await page.evaluate(compareSides, { step: STEP });
+      const misfits = await page.evaluate(findMisfits, { smallest: SMALLEST });
       await page.close();
 
       const switches = new Set();
@@ -159,8 +212,9 @@ try {
       }
       for (const at of switches) if (!SWITCHES[screen].includes(at)) lines.push(`is rearranged at ${at}, which is not in SWITCHES`);
       for (const at of SWITCHES[screen]) if (!switches.has(at)) lines.push(`is no longer rearranged at ${at}; remove it from SWITCHES`);
+      for (const [what, windows] of misfits) lines.push(`${what} (${windows.length} windows, ${windows[0]} to ${windows.at(-1)})`);
       problems.push(...lines);
-      console.log(`${lines.length ? '✗' : '✓'} ${screen} (${results.length} windows)${lines.map(line => `\n    ${line}`).join('')}`);
+      console.log(`${lines.length ? '✗' : '✓'} ${screen}${lines.map(line => `\n    ${line}`).join('')}`);
     }
   }));
 } finally {

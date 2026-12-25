@@ -46,7 +46,7 @@ works). From the repository root:
 npm ci
 npm run dev       # local dev server; open the Local URL Vite prints
 npm test          # Vitest logic and interface tests
-npm run check:layout  # look for small shifts as the window is resized (needs Chrome)
+npm run check:layout  # look for overlaps, cut-off text and small shifts at every window size (needs Chrome)
 npm run build     # type-check and build static files into dist/
 npm run preview   # serve the build locally
 npm run demo      # build, then package dist/genji-kou.html

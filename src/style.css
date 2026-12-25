@@ -6,25 +6,16 @@
 @font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 400 500; font-display: swap; src: url('./assets/fonts/newsreader-italic.woff2') format('woff2'); }
 
 /* Base element styles. */
-:root { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172b35; font-synthesis: none; line-height: 1.65; --line: #d4dddc; }
+:root { font-synthesis: none; }
 * { box-sizing: border-box; }
 button, input { font: inherit; }
-a { color: #514060; text-underline-offset: 4px; }
+a { text-underline-offset: 4px; }
 html { touch-action: manipulation; } /* quick taps never zoom, wherever they land; pinching still does */
 button, label, .answer-board, .tray { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 button { border: 1px solid transparent; border-radius: 4px; padding: .8rem 1.4rem; font-weight: 600; min-height: 48px; }
-main { max-width: 1080px; margin: 0 auto; padding: 4rem 2rem 5rem; min-height: calc(100vh - 180px); }
-h1 { font-size: clamp(2.3rem, 5.4vw, 4rem); line-height: 1.16; letter-spacing: -.035em; margin: 1rem 0 1.6rem; }
-h2 { font-size: 1.65rem; line-height: 1.3; }
-.eyebrow { text-transform: uppercase; letter-spacing: .16em; font-size: .8rem; font-weight: 600; color: #665174; margin: 0 0 .75rem; }
-.lead { font-size: 1.12rem; color: #435962; max-width: 680px; }
-input:not([type="checkbox"]) { padding: .65rem; border: 1px solid #93a5a9; border-radius: 3px; background: white; color: var(--ink); max-width: 100%; }
-.reading { max-width: 850px; margin: 0 auto; }
-fieldset { border: none; padding: 0; margin: 2rem 0; min-width: 0; }
-legend { margin-bottom: 1rem; font-weight: 600; }
-details { margin: 1rem 0; overflow-wrap: anywhere; }
-.genjikou { width: 3rem; height: 3rem; color: #2c3e46; flex: none; }
-.reread { background: white; border: 1px solid var(--line); padding: 1rem 1.5rem; margin: 1rem 0; }
+fieldset { min-width: 0; }
+details { overflow-wrap: anywhere; }
+.genjikou { flex: none; }
 
 /* Dark all the way out, so overscroll and rubber-band stretch show night, not white. */
 html { background: #120d0b; scrollbar-gutter: stable; } /* a scrollbar coming or going does not push the top bar sideways */
@@ -48,10 +39,7 @@ html { color-scheme: dark; }
   --ai: #2b4a7e; --beni: #c0392b; --kuchinashi: #e1a93a; --matsuba: #3e6b3f; --fuji: #8a6aa8;
 }
 #app {
-  /* 0 in windows up to 40rem wide (phones), 1 from 45rem, and gradually from one to the other between
-     them, so that sizes which differ on phones and laptops never jump: calc(phone + difference * var(--wide)). */
-  --wide: tan(atan2(clamp(0rem, 100vw - 40rem, 5rem), 5rem));
-  --bar: clamp(3.6rem, 4.7dvh + 2.2rem, 4.3rem); /* the top bar, a little lower in low windows */
+  --bar: 3.75rem; /* the top bar */
   min-height: 100vh;
   min-height: 100dvh; /* a phone's window without its browser bars */
   position: relative;
@@ -73,7 +61,8 @@ body::before {
 }
 [lang="ja"] { font-family: var(--mincho); }
 a { color: var(--gold); }
-h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: .01em; }
+h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: .01em; line-height: 1.16; }
+h2 { line-height: 1.3; }
 em { font-style: italic; color: var(--gold); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .fine { font-size: .875rem; color: var(--text-soft); }
@@ -81,12 +70,12 @@ em { font-style: italic; color: var(--gold); }
 h1:focus { outline: none; } /* focused by script for screen readers; it is not a control */
 
 /* Header */
-.top { --side: clamp(1rem, 4vw, 2.5rem); --gap: calc(.45rem + .55rem * var(--wide)); position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: var(--bar); padding: .5rem var(--side); }
+.top { --side: clamp(1rem, 4vw, 2.5rem); --gap: .5rem; position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: var(--bar); padding: .5rem var(--side); }
 .top.in-game { position: relative; } /* long game pages carry it along as they scroll */
 .brand { display: flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; font-size: 1.55rem; letter-spacing: .15em; white-space: nowrap; }
 .brand [lang="ja"] { display: block; margin: 0; font-size: 1.35rem; line-height: 1; letter-spacing: .15em; text-box: trim-both text; }
 .brand-en { display: block; margin-left: .9rem; font-size: .8rem; line-height: 1; letter-spacing: .3em; text-transform: uppercase; color: var(--text-soft); text-box: trim-both cap alphabetic; translate: 0 .16em; } /* caps centered on the kanji ink, which sits low in its em box */
-.where { position: absolute; right: calc(var(--side) + 2.5rem + var(--gap)); top: 50%; translate: 0 calc(-50% + .1em); max-width: calc(100% - 2 * var(--side) - 7.16rem - 2 * var(--gap)); font-size: calc(.8rem + .1rem * var(--wide)); line-height: 1.4; text-align: right; color: var(--text-soft); letter-spacing: calc(.05em * var(--wide)); opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s .18s; }
+.where { position: absolute; right: calc(var(--side) + 2.5rem + var(--gap)); top: 50%; translate: 0 calc(-50% + .1em); max-width: calc(100% - 2 * var(--side) - 7.16rem - 2 * var(--gap)); font-size: clamp(.8rem, 3.5vw, .9rem); line-height: 1.4; text-align: right; color: var(--text-soft); opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s .18s; }
 .in-game .where { opacity: 1; visibility: visible; transition: opacity .35s ease .1s, visibility 0s; }
 .where .gone { position: absolute; white-space: nowrap; }
 .icon-button { font: inherit; font-size: .85rem; color: var(--text-soft); background: transparent; border: 1px solid rgba(200, 163, 90, .35); border-radius: 999px; padding: .3rem .9rem; cursor: pointer; }
@@ -105,7 +94,7 @@ h1:focus { outline: none; } /* focused by script for screen readers; it is not a
 .credits .credit-list li { display: grid; grid-template-columns: 7.5rem 1fr; gap: .75rem; margin: .35rem 0; }
 .credits .credit-what { color: var(--ink-soft); }
 .credits .fine { font-size: .85rem; color: var(--ink-soft); }
-@media (max-width: 40rem) { .credits .credit-list li { grid-template-columns: 1fr; gap: 0; } .credits .credit-what { font-size: .8rem; letter-spacing: .06em; } }
+@media (width < 40rem) { .credits .credit-list li { grid-template-columns: 1fr; gap: 0; } .credits .credit-what { font-size: .8rem; letter-spacing: .06em; } }
 .credits a { color: #7a4a1f; }
 
 /* Stage */
@@ -137,12 +126,12 @@ button.brand { min-height: 0; padding: 0; background: none; border: 0; border-ra
 .brand-en { transition: opacity .25s ease .4s; } /* once the kanji have nearly landed */
 .at-home .brand-en { opacity: 0; transition: opacity .12s ease; }
 .at-home .brand-ja { visibility: hidden; }
-main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; padding: var(--bar) 0 max(clamp(.75rem, 5dvh - .75rem, 1.5rem), env(safe-area-inset-bottom)); }
+main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; padding: var(--bar) 0 max(1rem, env(safe-area-inset-bottom)); }
 .menu-screen { grid-area: 1 / 1; position: relative; width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .menu-screen > * { flex: none; }
 /* Sizes and spacing tighten little by little in lower windows, never all at once at some height. */
-.menu-screen > h1 { font-size: min(clamp(1.9rem, 5vw, 2.8rem), clamp(1.5rem, 8.75dvh - 1.3rem, 2.8rem)); margin: 0 0 clamp(.5rem, 4dvh - .7rem, 1.1rem); }
-.menu-screen .actions { width: 100%; gap: calc(.5rem + .25rem * var(--wide)); margin: clamp(.75rem, 4.3dvh - .54rem, 1.4rem) 0 0; }
+.menu-screen > h1 { font-size: clamp(1.5rem, min(5vw + .75rem, 7dvh), 2.8rem); margin: 0 0 min(1.1rem, 2.2dvh); }
+.menu-screen .actions { width: 100%; gap: .6rem; margin: min(1.4rem, 2.8dvh) 0 0; }
 .actions, .tray { position: relative; } /* above the soft shadow a paper slip casts, not under it */
 .menu-screen .slip { box-shadow: 0 6px 20px -4px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(142, 116, 67, .35); }
 .menu-screen .actions button { min-width: 9.5rem; }
@@ -171,9 +160,9 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 @keyframes screen-out-back { to { opacity: 0; transform: translateX(1.5rem); } }
 
 .screen-home h1 { margin: 0 0 .75rem; display: grid; justify-items: center; gap: .4rem; font-size: inherit; }
-.title-ja { font-size: clamp(3.5rem, 11vw, 6.5rem); letter-spacing: .3em; margin-right: -.3em; line-height: 1.1; text-shadow: 0 0 40px rgba(200, 163, 90, .25); }
+.title-ja { font-size: clamp(3.5rem, min(11vw, 17dvh), 6.5rem); letter-spacing: .3em; margin-right: -.3em; line-height: 1.1; text-shadow: 0 0 40px rgba(200, 163, 90, .25); }
 .title-en { font-size: .95rem; letter-spacing: .6em; margin-right: -.6em; text-transform: uppercase; color: var(--gold); }
-.tagline { margin: 0 0 2.25rem; font-size: .95rem; color: var(--text-soft); }
+.tagline { margin: 0 0 min(2.25rem, 5dvh); font-size: .95rem; color: var(--text-soft); }
 .menu-buttons { display: grid; gap: .8rem; width: min(16rem, 100%); }
 .menu-buttons button { width: 100%; }
 
@@ -206,7 +195,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
    nothing shifts when it appears. */
 .slip.custom-form { --control: 11rem; --edge: 1px solid var(--gold-soft); width: min(30rem, 100%); padding: 1.1rem 1.25rem; }
 .custom-form .menu-scroll { padding: 0 1rem; }
-.row { position: relative; display: grid; grid-template-columns: 1fr 2rem var(--control); align-items: center; gap: .4rem; box-sizing: content-box; height: clamp(3.125rem, 5dvh + 1.4rem, 3.5rem); color: var(--ink); }
+.row { position: relative; display: grid; grid-template-columns: 1fr 2rem var(--control); align-items: center; gap: .4rem; box-sizing: content-box; height: 3.125rem; color: var(--ink); }
 .row + .row { border-top: 1px solid rgba(142, 116, 67, .22); }
 .field { display: flex; align-items: center; gap: .45rem; font-size: 1.05rem; white-space: nowrap; }
 /* Center text on its capitals, as on the buttons. */
@@ -266,22 +255,20 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 }
 
 /* Phones. The smallest window aimed at is 360 by 550: a 360 by 640 phone, or an iPhone SE, less the browser's own bars. */
-@media (max-width: 40rem) {
+@media (width < 40rem) {
   .menu-screen .actions { flex-wrap: nowrap; }
   .menu-screen .actions button { min-width: 0; flex: 1 1 0; padding-inline: .5rem; }
   .screen-howto .actions, .screen-custom .actions { width: min(30rem, 100%); }
   .screen-credits .actions button { flex: 0 1 11rem; }
-  .slip.custom-form { --control: clamp(7.5rem, 35.5vw, 8.5rem); padding: .85rem .75rem; }
+  .slip.custom-form { --control: clamp(7.25rem, 33.5vw, 8.5rem); padding: .85rem .75rem; }
   .custom-form .menu-scroll { padding: 0 .4rem; }
   .field { font-size: 1rem; gap: .35rem; }
   .row { gap: .15rem; grid-template-columns: 1fr 1.75rem var(--control); }
   .reset { width: 1.75rem; }
   .segmented .option { padding: 0; font-size: .95rem; }
 }
-/* A phone on its side: use the width. */
-@media (max-height: 30rem) {
-  .title-ja { font-size: 3.5rem; }
-  .tagline { margin-bottom: 1.25rem; }
+/* A low window, such as a phone on its side: use the width. */
+@media (width >= 40rem) and (height < 38rem) {
   .menu-buttons { grid-template-columns: repeat(3, 1fr); width: min(36rem, 100%); }
   .modes { grid-template-columns: 1fr 1fr; width: 100%; }
   .mode { padding-inline: 1rem; }
@@ -338,8 +325,8 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 
 /* Answer board: live diagram over five dye buttons */
 .grouping { text-align: center; }
-.grouping h1 { font-size: calc(clamp(1.5rem, 3dvh + .375rem, 1.7rem) * (1 - var(--wide)) + min(clamp(1.7rem, 5vw, 2.8rem), clamp(2rem, 10.7dvh - 2rem, 2.8rem)) * var(--wide)); line-height: 1.2; margin: 0; }
-.grouping .lead { margin: 0 auto; font-size: calc(.9rem + .1rem * var(--wide)); line-height: calc(1.4 + .05 * var(--wide)); text-wrap: balance; }
+.grouping h1 { font-size: clamp(1.5rem, min(5vw + .4rem, 5.5dvh), 2.8rem); line-height: 1.2; margin: 0; }
+.grouping .lead { margin: 0 auto; font-size: clamp(.9rem, min(2.2dvh, 3.7vw), 1rem); line-height: 1.4; text-wrap: balance; }
 .grouping .lead > span { display: block; } /* a line for each instruction */
 .grouping .lead .by-touch { display: none; }
 @media (hover: none) {
@@ -347,12 +334,12 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
   .grouping .lead .by-touch { display: inline; }
   .grouping .lead > .by-touch { display: block; }
 }
-.answer-board { width: min(30rem, 100%); margin: 0 auto; padding: calc(.9rem + .35rem * var(--wide)) calc(.75rem + .5rem * var(--wide)) calc(.8rem + .2rem * var(--wide)); background: linear-gradient(180deg, var(--lacquer-2), var(--lacquer)); border: 1px solid rgba(200, 163, 90, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 20px 50px rgba(0, 0, 0, .5); }
+.answer-board { width: min(30rem, 100%); margin: 0 auto; padding: .9rem 1rem .8rem; background: linear-gradient(180deg, var(--lacquer-2), var(--lacquer)); border: 1px solid rgba(200, 163, 90, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 20px 50px rgba(0, 0, 0, .5); }
 .live-pattern .genjikou { flex: 0 1 12rem; min-height: 0; width: 100%; color: var(--gold); }
 .genjikou .stroke { transition: all .35s ease; }
 .genjikou .faint { opacity: .18; }
 /* Always the height of a pattern's name and its line of English, so that nothing moves when the name appears. */
-.live-name { flex: none; height: 3.4rem; margin: clamp(.3rem, 4.8dvh - 1.5rem, .6rem) 0 clamp(.5rem, 4.8dvh - 1.3rem, .8rem); display: grid; align-content: center; line-height: 1.5rem; }
+.live-name { flex: none; height: 3.4rem; margin: .3rem 0 .5rem; display: grid; align-content: center; line-height: 1.5rem; }
 .live-name [lang="ja"] { line-height: 1; }
 .pname { font-size: 1.25rem; color: var(--text); }
 .pname .romaji { font-style: italic; }
@@ -419,7 +406,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 .group-card:nth-child(3) { animation-delay: .24s; }
 .group-card:nth-child(n+4) { animation-delay: .36s; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }
-.eyebrow { margin: 0; font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.eyebrow { margin: 0; font-size: .75rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
 .group-card h2 { margin: .3rem 0; font-size: 1.5rem; }
 .context { color: var(--text-soft); margin: .25rem 0 .75rem; }
 .hook-line { margin: 0 0 .25rem; }
@@ -452,7 +439,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 
 /* Summary record sheet */
 .summary { text-align: center; }
-.record { max-width: 36rem; margin: 0 auto; padding: 2.5rem calc(1.25rem + .75rem * var(--wide)) 2rem; color: var(--ink); background: linear-gradient(180deg, var(--paper), var(--paper-2)); box-shadow: 0 18px 50px rgba(0, 0, 0, .55); position: relative; }
+.record { max-width: 36rem; margin: 0 auto; padding: 2.5rem 1.5rem 2rem; color: var(--ink); background: linear-gradient(180deg, var(--paper), var(--paper-2)); box-shadow: 0 18px 50px rgba(0, 0, 0, .55); position: relative; }
 .record::before { content: ''; position: absolute; inset: .45rem; border: 1px solid rgba(142, 116, 67, .35); pointer-events: none; }
 .record-head { margin: 0; font-size: 1.1rem; letter-spacing: .5em; color: var(--ink-soft); }
 .record-en { display: block; margin-top: .2rem; font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; }
@@ -460,7 +447,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 .record em { color: var(--gold-soft); }
 .record .lead { color: var(--ink-soft); margin: 0 auto 1.5rem; }
 .record-rounds { list-style: none; padding: 0; margin: 0; text-align: left; }
-.record-rounds li { display: flex; align-items: center; gap: calc(.6rem + .4rem * var(--wide)); padding: .6rem .25rem; border-top: 1px solid rgba(142, 116, 67, .3); animation: fade-up .4s ease both; }
+.record-rounds li { display: flex; align-items: center; gap: .75rem; padding: .6rem .25rem; border-top: 1px solid rgba(142, 116, 67, .3); animation: fade-up .4s ease both; }
 .record-rounds li:nth-child(2) { animation-delay: .1s; } .record-rounds li:nth-child(3) { animation-delay: .2s; }
 .record-rounds li:nth-child(4) { animation-delay: .3s; } .record-rounds li:nth-child(5) { animation-delay: .4s; }
 .record-rounds .genjikou { width: 2.6rem; height: 2.6rem; color: var(--ink); flex: none; }
@@ -475,7 +462,7 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 .round-points { margin-top: .4rem; font-size: 1.15rem; color: var(--gold); }
 .record-rounds li:nth-child(n+6) { animation-delay: .5s; }
 
-@media (max-width: 40rem) {
+@media (width < 40rem) {
   .in-game .brand-en { opacity: 0; transition: opacity .12s ease; } /* the round and score take its place */
   .page .steps { grid-template-columns: 1fr; margin-top: .9rem; gap: .9rem; }
   .page .steps li { padding-top: .8rem; }
@@ -488,20 +475,19 @@ main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; m
 /* Reading and grouping: always exactly the height of the window. What is around them has a fixed
    height and the paper or the board takes the rest, so the size of everything depends only on the
    window, never on the poem or the answer, and the button is in the same place on both. */
-main:is(.stage-reading, .stage-grouping) { flex: 1; min-height: 0; padding: calc(.5rem + .25rem * var(--wide)) 0 max(1rem + .5rem * var(--wide), env(safe-area-inset-bottom)); }
-/* The spacing tightens little by little as the window gets shorter (from about 720px down to 600px at
-   the default text size), never all at once at some height. On phones they fill any window, so the button is at the bottom, within
-   reach of a thumb; on laptops they are at most 40rem tall, in the middle. */
-:is(.reading, .grouping) { --space: calc(clamp(.8rem, 3dvh - .325rem, 1rem) * (1 - var(--wide)) + clamp(.8rem, 6dvh - 1.45rem, 1.25rem) * var(--wide)); display: flex; flex-direction: column; gap: var(--space); width: 100%; max-width: none; height: 100%; max-height: calc(40rem + max(0rem, 100dvh - 45rem) * (1 - var(--wide))); min-height: var(--least); --least: 20rem; }
-.grouping { --least: 27rem; gap: calc(clamp(.6rem, 2.4dvh - .3rem, .75rem) * (1 - var(--wide)) + var(--space) * var(--wide)); } /* a window too small for even this scrolls instead of squeezing things into each other */
-.grouping:has(.tip) { --least: 28rem; }
+main:is(.stage-reading, .stage-grouping) { --sides: max(1rem, 50% - 30rem); flex: 1; min-height: 0; width: 100%; padding: .5rem var(--sides) max(1rem, env(safe-area-inset-bottom)); } /* as wide as the window, so that it cuts off no glow or shadow */
+/* On a phone they fill any window, so the button is at the bottom, within reach of a thumb. As the
+   window gets wider they get shorter, down to 40rem in the middle of a laptop's. */
+:is(.reading, .grouping) { display: flex; flex-direction: column; width: 100%; height: 100%; max-height: max(40rem, 160rem - 300vw); min-height: var(--least); }
+.reading { --least: 20rem; gap: 1rem; } /* a window too small for even this scrolls instead of squeezing things into each other */
+.grouping { --least: 28rem; gap: min(1rem, 1.7dvh); }
 :is(.stage-reading, .stage-grouping) { display: flex; align-items: safe center; overflow-y: auto; } /* also while leaving, or the screen would jump up as it fades */
 :is(.reading, .grouping) > * { flex: none; }
 :is(.reading, .grouping) .actions { margin: 0; }
 :is(.reading, .grouping) .actions button { min-width: 11rem; }
-:is(.reading, .grouping) .tip { width: 100%; margin: 0 auto; padding: calc(.4rem + .2rem * var(--wide)) calc(.7rem + .2rem * var(--wide)); font-size: calc(.85rem + .1rem * var(--wide)); line-height: calc(1.35 + .1 * var(--wide)); text-align: left; }
+:is(.reading, .grouping) .tip { width: 100%; margin: 0 auto; padding: .4rem .8rem; font-size: clamp(.85rem, 2.1dvh, .95rem); line-height: 1.35; text-align: left; }
 
-.reading-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space); }
+.reading-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; }
 .tips { flex: none; display: grid; width: min(40rem, 100%); }
 .tips > * { grid-area: 1 / 1; }
 .tips .tip { max-width: none; }
@@ -519,12 +505,11 @@ main:is(.stage-reading, .stage-grouping) { flex: 1; min-height: 0; padding: calc
 :is(.reading, .popup) .ja { flex: none; font-size: .95em; line-height: 1.9; max-height: none; }
 .popup .slip-body { --by-height: 4.5cqb; }
 @container (min-aspect-ratio: 5 / 4) {
-  :is(.reading, .popup) .slip-body { flex-direction: row; gap: 1.2em; padding: 1.1em 1.5em; font-size: clamp(1rem, min(4.4cqi, var(--by-height, 7.2cqb)), 1.75rem); }
+  :is(.reading, .popup) .slip-body { flex-direction: row; gap: 1.2em; padding: min(1.1em, 5cqb) 1.5em; font-size: clamp(1rem, min(4.4cqi, var(--by-height, 7.2cqb)), 1.75rem); }
   :is(.reading, .popup) .en { flex: 1; order: 0; align-self: center; }
   :is(.reading, .popup) .ja { font-size: .78em; }
   .popup .slip-body { --by-height: 5.9cqb; }
 }
-@container (max-height: 11rem) { :is(.reading, .popup) .slip-body { padding-block: .4em; } }
 :is(.reading, .popup) .slip-no { left: .85rem; }
 /* A reopened poem (its paper also holds the button, so its type is a smaller share of the height): one size of paper for every poem, with its button always in the same place. */
 .popup { width: min(40rem, 100% - 2rem); height: min(29rem, 100dvh - 2rem); overflow: hidden; display: flex; flex-direction: column; }
@@ -536,39 +521,26 @@ main:is(.stage-reading, .stage-grouping) { flex: 1; min-height: 0; padding: calc
 .tip ~ .lead .goal { display: none; } /* the practice tip has just said it */
 .answer-board > :not(.live-pattern) { flex: none; }
 
-/* A phone on its side, or a low window: the paper or the board on one side, everything else beside it.
-   What has a clamp here shrinks a little more between 30rem and 22.5rem tall. */
-@media (min-width: 35rem) and (max-height: 38rem) {
-  main.stage-grouping { padding: .25rem 0 max(.75rem, env(safe-area-inset-bottom)); }
-  .grouping .tip { font-size: clamp(.8rem, .667dvh + .65rem, .85rem); line-height: 1.3; padding: .4rem .7rem; }
-  .grouping, .grouping:has(.tip) { --least: 14.5rem; }
-  .grouping { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: 1fr repeat(4, auto) 1fr; gap: clamp(.6rem, 4dvh - .3rem, .9rem) 1.5rem; }
+/* A low window, such as a phone on its side: the paper or the board on one side, everything else beside it. */
+@media (width >= 40rem) and (height < 38rem) {
+  main:is(.stage-reading, .stage-grouping) { padding: .25rem var(--sides) max(.75rem, env(safe-area-inset-bottom)); }
+  :is(.reading, .grouping) { display: grid; gap: min(.75rem, 2.2dvh) 1.5rem; }
+  .reading { --least: 13rem; grid-template: 1fr auto auto 1fr / minmax(0, 1fr) 14rem; }
+  .reading-body { grid-area: 1 / 1 / -1 / 2; height: 100%; gap: .75rem; }
+  .reading .tray { grid-area: 2 / 2; gap: .5rem; }
+  .reading .actions { grid-area: 3 / 2; }
+  .grouping { --least: 14.5rem; grid-template: 1fr repeat(4, auto) 1fr / minmax(0, 1fr) minmax(0, 1.25fr); }
   .grouping > * { grid-column: 1; }
-  .grouping > h1 { grid-row: 2; font-size: clamp(1.4rem, 2.667dvh + .8rem, 1.6rem); }
+  .grouping > h1 { grid-row: 2; }
   .grouping > .tip { grid-row: 3; }
-  .grouping > .lead { grid-row: 4; font-size: clamp(.9rem, .667dvh + .75rem, .95rem); line-height: 1.35; }
+  .grouping > .lead { grid-row: 4; }
   .grouping > .actions { grid-row: 5; }
   .grouping > .answer-board { grid-area: 1 / 2 / -1 / 3; align-self: center; height: 100%; max-height: 26rem; width: 100%; padding: .7rem 1rem .6rem; }
   .dye { width: clamp(2.4rem, 7.5vw, 3rem); }
   .live-name { margin: .2rem 0 .3rem; }
   .reread-row { margin-top: 0; }
 }
-@media (min-width: 40.01rem) and (max-height: 38rem) {
-  main.stage-reading { padding: .25rem 0 max(.75rem, env(safe-area-inset-bottom)); }
-  .reading .tip { font-size: clamp(.8rem, .667dvh + .65rem, .85rem); line-height: 1.35; padding: .4rem .7rem; }
-  .reading { --least: 13rem; display: grid; grid-template-columns: minmax(0, 1fr) 14rem; grid-template-rows: 1fr auto auto 1fr; gap: .9rem clamp(1rem, 6.667dvh - .5rem, 1.5rem); }
-  .reading-body { grid-area: 1 / 1 / -1 / 2; height: 100%; gap: clamp(.6rem, 2.667dvh, .8rem); }
-  .reading .tray { grid-area: 2 / 2; gap: .5rem; }
-  .reading .actions { grid-area: 3 / 2; }
-}
-/* Too narrow for the paper to have anything beside it: the circles and the button share a row below it. */
-@media (min-width: 27.5rem) and (max-width: 40rem) and (max-height: 30rem) {
-  main.stage-reading { padding: .25rem 0 max(.75rem, env(safe-area-inset-bottom)); }
-  .reading .tip { font-size: clamp(.8rem, .667dvh + .65rem, .85rem); line-height: 1.35; padding: .4rem .7rem; }
-  .reading { --least: 13rem; display: grid; grid-template-columns: auto auto; grid-template-rows: minmax(0, 1fr) auto; justify-content: space-between; align-items: center; gap: .75rem; }
-  .reading-body { grid-column: 1 / -1; width: calc(100vw - 2rem); height: 100%; gap: clamp(.6rem, 2.667dvh, .8rem); }
-  .reading .tray { gap: .5rem; }
-}
+
 /* Reduced motion: things still fade in and out, but nothing slides, grows, spins or draws itself. */
 @media (prefers-reduced-motion: reduce) {
   /* The same animations, without their movement. */
