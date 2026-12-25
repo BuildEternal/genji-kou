@@ -1,6 +1,10 @@
 /* What the screens share on purpose. A rule here can change every screen, so a rule that only one
    screen needs goes in that screen's own file, in src/screens. Later files win over earlier ones,
-   and the screens' own files win over all of these. */
+   and the screens' own files win over all of these.
+
+   Sizes: everything is full size in a window at least 40rem wide and 46rem tall. Below 40rem wide,
+   what a phone has no room for shrinks gradually, starting from its full size at exactly 40rem.
+   A lower window makes something shrink only where a screen has to fit it without scrolling. */
 @import './base.css';
 @import './controls.css';
 @import './top-bar.css';

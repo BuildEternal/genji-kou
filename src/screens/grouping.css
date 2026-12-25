@@ -1,8 +1,8 @@
 /* The answer: a circle for each poem on a board, under a live drawing of the pattern. */
 .grouping {
-  --least: 28rem; gap: min(1rem, 1.7dvh); text-align: center;
+  --least: 28rem; gap: clamp(.55rem, 5dvh - 1.25rem, 1rem); text-align: center;
 
-  h1 { font-size: clamp(1.5rem, min(5vw + .4rem, 5.5dvh), 2.8rem); line-height: 1.2; margin: 0; }
+  h1 { font-size: clamp(1.5rem, min(7.5vw - .2rem, 10dvh - 1.7rem), 2.8rem); line-height: 1.2; margin: 0; }
   .lead { margin: 0 auto; font-size: clamp(.9rem, min(2.2dvh, 3.7vw), 1rem); line-height: 1.4; text-wrap: balance; }
   .lead > span { display: block; } /* a line for each instruction */
   .lead svg { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .1em; vertical-align: -.22em; }
@@ -48,7 +48,7 @@
     > .lead { grid-row: 4; }
     > .actions { grid-row: 5; }
     > .answer-board { grid-area: 1 / 2 / -1 / 3; align-self: center; height: 100%; max-height: 26rem; width: 100%; padding: .7rem 1rem .6rem; }
-    .dye { width: clamp(2.4rem, 7.5vw, 3rem); }
+    .dye { width: 3rem; }
     .live-name { margin: .2rem 0 .3rem; }
     .reread-row { margin-top: 0; }
   }

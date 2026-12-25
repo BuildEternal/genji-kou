@@ -2,11 +2,11 @@
 .results {
   text-align: center; position: relative;
 
-  h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 1rem; }
-  .compare { display: flex; justify-content: center; gap: clamp(1rem, 5vw, 3rem); margin: 1.5rem 0; }
-  .compare figure { margin: 0; width: min(14rem, 45%); }
+  h1 { font-size: clamp(2rem, 6.25vw + .5rem, 3rem); margin: 0 0 1rem; }
+  .compare { display: flex; justify-content: center; gap: 3rem; margin: 1.5rem 0; }
+  .compare figure { margin: 0; width: 14rem; }
   .compare figcaption { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--text-soft); margin-bottom: .5rem; }
-  .compare .genjikou { display: block; width: min(8.5rem, 75%); height: auto; margin: 0 auto; color: var(--text-soft); }
+  .compare .genjikou { display: block; width: 8.5rem; height: auto; margin: 0 auto; color: var(--text-soft); }
   .compare .draw { color: var(--gold); }
   &.exact .compare .genjikou { color: var(--gold); }
   .compare p { display: grid; gap: .1rem; margin: .4rem 0 0; }
@@ -36,6 +36,7 @@
   /* Hook words inside the revealed poems: a soft gold underlay, like a brush mark, not a highlighter. */
   .revealed mark { color: inherit; background: linear-gradient(transparent 58%, rgba(200, 163, 90, .45) 58%); border-radius: 1px; }
   .revealed .ja mark { background: linear-gradient(90deg, transparent 58%, rgba(200, 163, 90, .45) 58%); }
+  .slip.small { box-shadow: 0 6px 20px -4px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(142, 116, 67, .35); } /* small enough not to darken the paper beside it */
   .slip.small blockquote { font-size: 1.15rem; }
   .slip.small .ja { font-size: 1rem; }
   .gloss-note { font-size: .9rem; color: var(--ink-soft); margin: 1rem 0 0; padding-top: .6rem; border-top: 1px dotted rgba(142, 116, 67, .5); }
@@ -43,8 +44,9 @@
   .attribution a { color: #7a4a1f; }
 
   @media (width < 40rem) {
-    .compare { flex-direction: column; align-items: center; }
-    .compare figure { width: min(16rem, 90%); }
+    .compare { flex-direction: column; align-items: center; gap: 1.5rem; }
+    .compare figure { width: 16rem; }
+    .slip { padding: 1.5rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,9 +1,9 @@
 /* Home: the title, the way into the menus, and a little incense smoke. */
 .screen-home {
   h1 { margin: 0 0 .75rem; display: grid; justify-items: center; gap: .4rem; font-size: inherit; }
-  .title-ja { white-space: nowrap; font-size: clamp(3.5rem, min(11vw, 17dvh), 6.5rem); letter-spacing: .3em; margin-right: -.3em; line-height: 1.1; text-shadow: 0 0 40px rgba(200, 163, 90, .25); }
+  .title-ja { white-space: nowrap; font-size: clamp(3.5rem, min(18.75vw - 1rem, 17.2dvh), 6.5rem); letter-spacing: .3em; margin-right: -.3em; line-height: 1.1; text-shadow: 0 0 40px rgba(200, 163, 90, .25); }
   .title-en { font-size: .95rem; letter-spacing: .6em; margin-right: -.6em; text-transform: uppercase; color: var(--gold); }
-  .tagline { margin: 0 0 min(2.25rem, 5dvh); font-size: .95rem; color: var(--text-soft); }
+  .tagline { margin: 0 0 min(2.25rem, 6dvh); font-size: .95rem; color: var(--text-soft); }
   .menu-buttons { display: grid; gap: .8rem; width: min(16rem, 100%); }
   .menu-buttons button { width: 100%; }
 

@@ -1,17 +1,20 @@
 /**
- * Checks every screen of the game in thousands of window sizes, in two ways.
+ * Checks every screen of the game in thousands of window sizes, in three ways.
  *
  * 1. Fit: in every window from the smallest supported size up, nothing is cut off, overlaps, or
  * makes a one-window screen scroll.
  *
- * 2. Shifts: no screen moves a little for no visible reason as the window is resized. Everything on a page changes smoothly with the window except at the sizes named in a CSS @media
- * rule. So at each of those sizes, on every screen, this lays the page out twice in the same window:
+ * 2. Shifts: no screen moves a little for no visible reason as the window is resized. Everything on a
+ * page changes smoothly with the window except at the sizes named in a CSS @media rule. So at each of those sizes, on every screen, this lays the page out twice in the same window:
  * once as the rules just below that size would, once as the rules just above it do. Then one of these
  * must be true:
  *   - nothing moves, or
  *   - the screen really is rearranged there, and the size is listed for it in SWITCHES.
  * A shift of a few pixels is always a mistake: usually a rule for one screen that reaches another, or
  * a size that should have changed gradually (clamp, dvh).
+ *
+ * 3. Drift: text, gaps and paddings are the same in every window with room for them at full size
+ * (ROOMY). They may shrink only in windows narrower or lower than that.
  *
  * Usage: npm run check:layout [screen ...]
  * It needs Chrome; set CHROME_PATH if it is not installed in the usual place.
@@ -40,6 +43,8 @@ const REARRANGED = 40; // px: a real change of layout moves something at least t
 const STEP = 5; // px between the windows tried in the other direction
 /** The windows that must fit: the smallest phone less its browser's bars, upright and on its side. */
 const SMALLEST = [[360, 550], [640, 330]];
+/** Windows that all have room for everything at full size. The first is about the smallest that does. */
+const ROOMY = [[700, 740], [800, 740], [960, 740], [1280, 740], [1920, 740], [700, 1100], [1280, 900], [1920, 1100]];
 
 const click = async (page, selector, times = 1) => {
   for (let i = 0; i < times; i++) {
@@ -173,6 +178,37 @@ function findMisfits({ smallest }) {
   return [...found];
 }
 
+/**
+ * Runs in the browser, after findMisfits. Returns the text, gaps and paddings that differ between two
+ * windows that both have room for everything at full size: there is no reason for those to shrink.
+ */
+function findDrift({ roomy }) {
+  const frame = document.querySelector('iframe');
+  const { contentDocument: doc, contentWindow: win } = frame;
+  const elements = [...doc.querySelectorAll('#app *')].filter(el => !el.ownerSVGElement && !el.closest('.leaving, .sr-only') && el.checkVisibility());
+  const measure = ([width, height]) => {
+    frame.style.width = `${width}px`;
+    frame.style.height = `${height}px`;
+    return elements.map(el => {
+      const css = win.getComputedStyle(el);
+      // Left and right margins, and the padding of .play, only center things. A row and a column may have different gaps.
+      const sizes = { 'font-size': css.fontSize, 'margin-top': css.marginTop, 'margin-bottom': css.marginBottom, 'padding-top': css.paddingTop, 'padding-bottom': css.paddingBottom };
+      if (!el.matches('.play')) Object.assign(sizes, { 'padding-left': css.paddingLeft, 'padding-right': css.paddingRight });
+      return { ...sizes, [`gap (${css.flexDirection})`]: css.gap };
+    });
+  };
+  const all = roomy.map(measure);
+  const found = new Set();
+  elements.forEach((el, i) => {
+    if (win.getComputedStyle(el).display === 'inline') return;
+    for (const key of Object.keys(all[0][i])) {
+      const w = all.findIndex(sizes => sizes[i][key] !== undefined && Math.abs(parseFloat(all[0][i][key]) - parseFloat(sizes[i][key])) > 0.1);
+      if (w > 0) found.add(`${el.id ? `#${el.id}` : el.classList[0] ? `.${el.classList[0]}` : el.localName} has a ${key} of ${all[0][i][key]} in a ${roomy[0].join('x')} window but ${all[w][i][key]} in ${roomy[w].join('x')}`);
+    }
+  });
+  return [...found];
+}
+
 const wanted = process.argv.slice(2);
 const names = Object.keys(SCREENS).filter(screen => !wanted.length || wanted.includes(screen));
 if (!names.length) throw new Error(`Unknown screen. Choose from: ${Object.keys(SCREENS).join(', ')}`);
@@ -197,6 +233,7 @@ try {
       await page.waitForTimeout(1000); // until the last screen has faded out
       const results = await page.evaluate(compareSides, { step: STEP });
       const misfits = await page.evaluate(findMisfits, { smallest: SMALLEST });
+      const drift = await page.evaluate(findDrift, { roomy: ROOMY });
       await page.close();
 
       const switches = new Set();
@@ -213,6 +250,7 @@ try {
       for (const at of switches) if (!SWITCHES[screen].includes(at)) lines.push(`is rearranged at ${at}, which is not in SWITCHES`);
       for (const at of SWITCHES[screen]) if (!switches.has(at)) lines.push(`is no longer rearranged at ${at}; remove it from SWITCHES`);
       for (const [what, windows] of misfits) lines.push(`${what} (${windows.length} windows, ${windows[0]} to ${windows.at(-1)})`);
+      lines.push(...drift);
       problems.push(...lines);
       console.log(`${lines.length ? '✗' : '✓'} ${screen}${lines.map(line => `\n    ${line}`).join('')}`);
     }

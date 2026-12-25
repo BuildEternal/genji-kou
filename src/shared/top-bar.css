@@ -1,5 +1,5 @@
 /* The top bar (top-bar.ts). */
-.top { --side: clamp(1rem, 4vw, 2.5rem); --gap: .5rem; position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: var(--bar); padding: .5rem var(--side); }
+.top { --side: clamp(1rem, 9.375vw - 1.25rem, 2.5rem); --gap: .5rem; position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: var(--bar); padding: .5rem var(--side); }
 .top.in-game { position: relative; } /* long game pages carry it along as they scroll */
 .brand { display: flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; font-size: 1.55rem; letter-spacing: .15em; white-space: nowrap; }
 .brand [lang="ja"] { display: block; margin: 0; font-size: 1.35rem; line-height: 1; letter-spacing: .15em; text-box: trim-both text; }

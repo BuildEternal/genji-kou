@@ -4,7 +4,7 @@ import { chapterEnglish, patternFor, patternKey, patternSvg } from '../genjikou'
 import { scoreRound, type Card } from '../round';
 import { bindSeedLine, chart, patternName, seedLine, tip } from '../shared/parts';
 import { poemHtml } from '../shared/poem';
-import { escape, keepText, listed } from '../shared/text';
+import { escape, keep, keepText, listed } from '../shared/text';
 import { play } from '../sound';
 import { assignments, pointWord } from '../state';
 import type { Screen } from './screen';
@@ -48,11 +48,11 @@ export const results: Screen = {
           const { bucket, edges } = selected[0].card;
           const first = selected[0].card.poem;
           return `<article class="group-card">
-            <p class="eyebrow">${selected.length === 1 ? 'On its own' : escape(kindLabel[bucket.kind])} · ${selected.length === 1 ? 'Poem' : 'Poems'} ${listed(selected.map(item => item.index + 1))}</p>
+            <p class="eyebrow">${keep([selected.length === 1 ? 'On its own' : escape(kindLabel[bucket.kind]), `${selected.length === 1 ? 'Poem' : 'Poems'} ${listed(selected.map(item => item.index + 1))}`])}</p>
             <h2><span class="keep" lang="ja">${escape(first.chapter_title_ja)}</span> <span class="fine">${keepText(`${chapterEnglish(first.chapter_number)} · Chapter ${first.chapter_number}`)}</span></h2>
             <p class="context">${escape(bucket.context)}</p>
             ${edges.length ? sharedWording(bucket, edges) : '<p class="fine">No other poem in this round belongs with this one.</p>'}
-            <div class="revealed">${selected.map(({ card, index }) => `<div class="slip small"><p class="slip-no">${index + 1}</p>${poemHtml(db, card.poem, `${noteFor(db, card.poem)}<p class="attribution">${escape(card.poem.speaker)} · <a href="${escape(card.poem.original_page_url)}" target="_blank" rel="noopener noreferrer">Source Text</a> · Poem ${card.poem.poem_id}</p>`, card)}</div>`).join('')}</div>
+            <div class="revealed">${selected.map(({ card, index }) => `<div class="slip small"><p class="slip-no">${index + 1}</p>${poemHtml(db, card.poem, `${noteFor(db, card.poem)}<p class="attribution">${keep([escape(card.poem.speaker), `<a href="${escape(card.poem.original_page_url)}" target="_blank" rel="noopener noreferrer">Source Text</a>`, `Poem ${card.poem.poem_id}`])}</p>`, card)}</div>`).join('')}</div>
           </article>`;
         }).join('')}</div>
         ${chart('Gold: the incense. Dashed: your answer.', key => key === patternKey(actual) ? ' seen' : key === patternKey(answered) ? ' guess' : '')}

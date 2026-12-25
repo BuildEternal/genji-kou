@@ -1,5 +1,5 @@
 /* The place under the top bar where a screen stands, and how one screen gives way to the next. */
-.stage { flex: 1; width: min(60rem, 100% - 2rem); margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) 0 3rem; outline: none; }
+.stage { flex: 1; width: min(60rem, 100% - 2rem); margin: 0 auto; padding: clamp(1.5rem, 9.375vw - .75rem, 3rem) 0 3rem; outline: none; }
 /* The menus and the playing screens are exactly as tall as the window. */
 #app:has(.one-window:not(.leaving)) { height: 100dvh; min-height: 0; overflow: hidden; }
 
