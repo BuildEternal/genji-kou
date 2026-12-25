@@ -30,6 +30,21 @@ texts sit next to the font files.
 | `noto-serif-jp-500.woff2`, `noto-serif-jp-700.woff2` | [Noto Serif JP](https://github.com/notofonts/noto-cjk) by Google (subset to the characters the game uses, including the 〱 repeat mark; `scripts/subset_fonts.py`) | OFL 1.1 (`OFL-NotoSerifJP.txt`) |
 | `newsreader.woff2`, `newsreader-italic.woff2` | [Newsreader](https://github.com/productiontype/Newsreader) by Production Type (Latin subset with macrons; `scripts/subset_fonts.py`) | OFL 1.1 (`OFL-Newsreader.txt`) |
 
+## Icons (in `src/app.ts`)
+
+| Icon | Original | Author | License |
+| --- | --- | --- | --- |
+| Reread (open book) | [`book-open`](https://lucide.dev/icons/book-open), v1.96.0, line thinned from 2 to 1.6 | Lucide Icons and Contributors | [ISC](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
+
+ISC notice: Copyright (c) 2026 Lucide Icons and Contributors. Permission to use, copy, modify, and/or
+distribute this software for any purpose with or without fee is hereby granted, provided that the
+above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED
+"AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL,
+DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
 ## Images
 
 None yet. Candidates (public domain): Ogata Gekkō's *Genji gojūyon-jō*

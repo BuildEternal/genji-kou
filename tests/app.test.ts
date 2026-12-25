@@ -187,11 +187,36 @@ describe('game', () => {
     expect(root.querySelector('.popup')).toBeNull();
   });
 
+  it('names each reread button by its poem for screen readers', () => {
+    playSeed('genji-game-1', 'easy');
+    readAll();
+    expect([...root.querySelectorAll('.reread')].map(b => b.getAttribute('aria-label'))).toEqual([5, 4, 3, 2, 1].map(n => `Reread Poem ${n}`));
+  });
+
+  it('lays out every practice tip while reading but shows only the current one', () => {
+    openPractice();
+    const shown = () => [...root.querySelectorAll('.tips > :not([aria-hidden])')].map(el => el.textContent);
+    for (let i = 0; i < 5; i++) {
+      expect(root.querySelectorAll('.tips > *')).toHaveLength(3);
+      expect(shown()).toHaveLength(1);
+      expect(shown()[0]).toContain(i === 0 ? 'Read the poem' : i === 4 ? 'Last poem' : 'Does this poem echo');
+      button('#next').click();
+    }
+    expect(root.querySelector('.tips')).toBeNull();
+  });
+
+  it('explains the reread icon when poems can be reopened', () => {
+    playSeed('genji-game-1', 'easy');
+    readAll();
+    expect(root.querySelector('.lead')!.textContent).toContain('to reread a poem.');
+  });
+
   it('normal mode gives no reread', () => {
     playSeed('genji-game-1');
     readAll();
     expect(root.querySelector('.reread')).toBeNull();
     expect(root.querySelector('.popup')).toBeNull();
+    expect(root.querySelector('.lead')!.textContent).not.toContain('reread');
   });
 
   it('runs an unscored practice round with tips, then starts the real game', () => {
