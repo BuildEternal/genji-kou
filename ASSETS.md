@@ -2,7 +2,7 @@
 
 Project rule (AGENTS.md): no AI-generated artistic assets. Every asset below was made by a
 person, found online, and is used under its license. Visual elements (diagrams, smoke, slips,
-seal, colours) are CSS and code-drawn SVG, not image files.
+seal, colours) are CSS and code-drawn SVG, not image files, except the papers listed below.
 
 ## Sounds (`src/assets/sounds/`)
 
@@ -29,6 +29,20 @@ texts sit next to the font files.
 | --- | --- | --- |
 | `noto-serif-jp-500.woff2`, `noto-serif-jp-700.woff2` | [Noto Serif JP](https://github.com/notofonts/noto-cjk) by Google (subset to the characters the game uses, including the 〱 repeat mark; `scripts/subset_fonts.py`) | OFL 1.1 (`OFL-NotoSerifJP.txt`) |
 | `newsreader.woff2`, `newsreader-italic.woff2` | [Newsreader](https://github.com/productiontype/Newsreader) by Production Type (Latin subset with macrons; `scripts/subset_fonts.py`) | OFL 1.1 (`OFL-Newsreader.txt`) |
+
+## Papers (`src/assets/papers/`): candidates on trial, only the chosen one will stay
+
+All are photographs from the Smithsonian's National Museum of Asian Art, Freer Gallery of Art
+Collection, marked CC0 in the museum's records and downloaded from the Smithsonian Open Access bucket
+(`smithsonian-open-access.s3-us-west-2.amazonaws.com/media/fs/<image>.jpg`). Each was cropped, scaled
+and evenly brightened by 5 to 9% (`plain.webp`: not brightened, but turned on its side).
+
+| File | Original | Image | Further changes |
+| --- | --- | --- | --- |
+| `marbled-1.webp` to `marbled-5.webp` | [Album of paintings and calligraphy depicting scenes from *The Tale of Genji*](https://asia.si.edu/object/F1932.27.1-30/), Tosa Mitsunori (1583-1638), early 17th century, F1932.27.1-30 | FS-8192_21, FS-8192_22, FS-8193_06, FS-8193_13, FS-8193_15 | The calligraphy was removed: the brush strokes (about 5 to 6% of each page) were filled from the paper around them with OpenCV's `inpaint` (Telea's method, 2004; not AI) |
+| `plain.webp` | same album, the blank page beside a sheet | FS-8192_21 | none |
+| `gold-mist.webp` | [Procession of an Imperial Messenger to the Iwashimizu Shrine](https://asia.si.edu/object/F1904.139/), late 18th-19th century, F1904.139 | FS-7872_02 | none (a blank stretch of the scroll) |
+| `flake-frame.webp` | [Album of twenty-four paintings](https://asia.si.edu/object/F1904.119/), school of Kano Tan'yu, 17th century, F1904.119 | FS-7007_08 | only the gold-flecked mount around the painting is shown |
 
 ## Images
 

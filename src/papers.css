@@ -1,0 +1,22 @@
+/* Paper scans for everything the player reads or fills in (see ASSETS.md). --sheet is the scan and
+   --veil a wash of the paper colour over it, stronger where there is more text to read. */
+[data-paper='marbled'] { --sheet: url('./assets/papers/marbled-4.webp'); --veil: rgba(241, 231, 211, .18); --veil-text: rgba(241, 231, 211, .4); }
+[data-paper='marbled'] [data-sheet='1'] { --sheet: url('./assets/papers/marbled-1.webp'); }
+[data-paper='marbled'] [data-sheet='2'] { --sheet: url('./assets/papers/marbled-2.webp'); }
+[data-paper='marbled'] [data-sheet='3'] { --sheet: url('./assets/papers/marbled-3.webp'); }
+[data-paper='marbled'] [data-sheet='5'] { --sheet: url('./assets/papers/marbled-5.webp'); }
+[data-paper='mist'] { --sheet: url('./assets/papers/gold-mist.webp'); --veil: rgba(241, 231, 211, .15); --veil-text: rgba(241, 231, 211, .3); --at: center 74%; } /* the band of gold sits along the bottom */
+[data-paper='border'] { --sheet: url('./assets/papers/plain.webp'); --veil: transparent; --veil-text: transparent; }
+
+:root:not([data-paper='plain']) :is(.slip, .record) { background: linear-gradient(var(--veil), var(--veil)), var(--sheet) var(--at, center) / cover, var(--paper); }
+:root:not([data-paper='plain']) :is(.slip.page, .slip.custom-form, .record) { background-image: linear-gradient(var(--veil-text), var(--veil-text)), var(--sheet); }
+/* The scans have their own edges and age, so the drawn inner line goes. Secondary text is darker,
+   because the scans are darker than the flat paper was. */
+:root:not([data-paper='plain']) :is(.slip, .record)::before { content: none; }
+:root:not([data-paper='plain']) :is(.slip, .record) { --ink-soft: #4a3b31; --gold-soft: #6b5226; }
+
+/* The flecked border is the album's own mount, cut into corners and sides that repeat to fit. */
+[data-paper='border']:root:root :is(.slip, .record)::before { --rim: .7rem; content: ''; inset: 0; border: var(--rim) solid transparent; border-image: url('./assets/papers/flake-frame.webp') 52 / var(--rim) round; }
+
+/* A thin tab on the left edge, where it covers no button at any size. */
+.paper-picker { position: fixed; z-index: 20; left: 0; top: 50%; translate: 0 -50%; min-height: 0; padding: .7rem .1rem; font: .7rem/1 var(--serif); writing-mode: vertical-rl; color: var(--text); background: var(--lacquer); border: 1px solid var(--gold-soft); border-left: 0; border-radius: 0 6px 6px 0; cursor: pointer; }
