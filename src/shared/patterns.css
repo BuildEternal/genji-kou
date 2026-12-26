@@ -1,25 +1,144 @@
 /* The drawing of a pattern, its names, the 玉 seal and the chart of all 52. */
-.genjikou { flex: none; }
-.genjikou .stroke { transition: all .35s ease; }
-.genjikou .faint { opacity: .18; }
-.pname { font-size: 1.25rem; color: var(--text); }
-.pname .romaji { font-style: italic; }
-.pgloss { font-size: .85rem; color: var(--text-soft); }
+.genjikou {
+  flex: none;
+}
 
-.seal { display: inline-grid; place-items: center; font-family: var(--mincho); color: #fff4ea; background: var(--vermilion); border-radius: 6px; box-shadow: inset 0 0 0 3px rgba(255, 244, 234, .25), 0 0 30px rgba(184, 56, 42, .45); }
-.seal.small { width: 2rem; height: 2rem; font-size: 1.15rem; border-radius: 4px; box-shadow: none; }
+.genjikou .stroke {
+  transition: all 0.35s ease;
+}
 
-.chart { margin: 2rem 0 0; text-align: left; }
-.chart summary { cursor: pointer; color: var(--gold); }
-.chart-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); grid-auto-rows: 1fr; /* every cell the size of the largest; 5.25rem fits the longest name, Wakamurasaki, and keeps four columns on a 390px phone */ gap: .4rem; margin-top: 1rem; overflow-wrap: normal; }
-.chart-cell { position: relative; display: grid; justify-items: center; align-content: start; /* names line up across a row; a long English name wraps below */ gap: .1rem; padding: .55rem .15rem .45rem; font-size: .85rem; color: var(--text-soft); background: rgba(236, 226, 207, .025); border: 1px solid rgba(200, 163, 90, .12); border-radius: 2px; cursor: default; transition: border-color .3s, background .3s; }
-.chart-cell .genjikou { width: 2.4rem; height: 2.4rem; margin-bottom: .2rem; color: #5b4f45; }
-.chart-cell [lang="ja"] { color: var(--text-soft); }
-.chart-cell .romaji { white-space: nowrap; font-size: .65rem; font-style: italic; color: rgba(181, 166, 144, .75); }
-.chart-cell .chart-en { font-size: .6rem; line-height: 1.25; text-align: center; text-wrap: balance; color: rgba(181, 166, 144, .75); }
-.chart-cell.seen { border-color: rgba(200, 163, 90, .65); background: rgba(200, 163, 90, .09); }
-.chart-cell.seen .genjikou { color: var(--gold); }
-.chart-cell.seen [lang="ja"] { color: var(--text); }
-.chart-cell.guess { border: 1px dashed rgba(236, 226, 207, .45); }
-.chart-cell.guess .genjikou { color: #c9bda9; }
-.chart-cell.won::after { content: '玉'; position: absolute; top: .25rem; right: .25rem; display: grid; place-items: center; width: 1.1rem; height: 1.1rem; font: 700 .65rem/1 var(--mincho); color: #fff4ea; background: var(--vermilion); border-radius: 3px; }
+.genjikou .faint {
+  opacity: 0.18;
+}
+
+.pname {
+  font-size: var(--size-name);
+  color: var(--text);
+}
+
+.pname .romaji {
+  font-style: italic;
+}
+
+.pgloss {
+  font-size: var(--size-small);
+  color: var(--text-soft);
+}
+
+.seal {
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--mincho);
+  color: var(--seal-text);
+  background: var(--vermilion);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--seal-text) 25%, transparent),
+    0 0 30px color-mix(in srgb, var(--vermilion) 45%, transparent);
+}
+
+.seal.small {
+  width: 2rem;
+  height: 2rem;
+  font-size: var(--size-large);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.chart {
+  margin: 2rem 0 0;
+  text-align: left;
+}
+
+.chart summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
+  grid-auto-rows: 1fr; /* every cell the size of the largest; 5.25rem fits the longest name, Wakamurasaki, and keeps four columns on a 390px phone */
+  gap: 0.4rem;
+  margin-top: 1rem;
+  overflow-wrap: normal;
+}
+
+.chart-cell {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start; /* names line up across a row; a long English name wraps below */
+  gap: 0.1rem;
+  padding: 0.55rem 0.15rem 0.45rem;
+  font-size: var(--size-small);
+  color: var(--text-soft);
+  border: 1px solid var(--gold-wash);
+  border-radius: 2px;
+  cursor: default;
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+}
+
+.chart-cell .genjikou {
+  width: 2.4rem;
+  height: 2.4rem;
+  margin-bottom: 0.2rem;
+  color: var(--ink-soft);
+}
+
+.chart-cell [lang='ja'] {
+  color: var(--text-soft);
+}
+
+.chart-cell .romaji {
+  white-space: nowrap;
+  font-size: var(--size-tiny);
+  font-style: italic;
+  color: var(--text-soft);
+}
+
+.chart-cell .chart-en {
+  font-size: var(--size-tiny);
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--text-soft);
+}
+
+.chart-cell.seen {
+  border-color: var(--gold-soft);
+  background: var(--gold-wash);
+}
+
+.chart-cell.seen .genjikou {
+  color: var(--gold);
+}
+
+.chart-cell.seen [lang='ja'] {
+  color: var(--text);
+}
+
+.chart-cell.guess {
+  border: 1px dashed var(--text-soft);
+}
+
+.chart-cell.guess .genjikou {
+  color: var(--text-soft);
+}
+
+.chart-cell.won::after {
+  content: '玉';
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  font: 700 var(--size-tiny)/1 var(--mincho);
+  color: var(--seal-text);
+  background: var(--vermilion);
+  border-radius: 3px;
+}
