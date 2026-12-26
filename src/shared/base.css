@@ -87,12 +87,14 @@ body {
   --paper-2: #e6d8bd;
   --ink: #231a15;
   --ink-soft: #5d4d42;
+  --ink-soft-textured: #4a3b31; /* a little darker, for paper with a texture */
   --paper-link: #7a4a1f;
   --paper-wash: rgb(142 116 67 / 15%); /* behind something on paper */
   --paper-line: rgb(142 116 67 / 33%); /* a line or a frame on paper */
   --gold: #c8a35a;
   --gold-light: #d9b56b;
   --gold-soft: #8e7443;
+  --gold-soft-textured: #6b5226; /* a little darker, for paper with a texture */
   --gold-wash: rgb(200 163 90 / 10%); /* behind something on the dark ground */
   --gold-line: rgb(200 163 90 / 40%); /* a line or a frame on the dark ground */
   --gold-glow: rgb(200 163 90 / 60%);

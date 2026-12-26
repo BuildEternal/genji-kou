@@ -1,0 +1,111 @@
+/* TRIAL ONLY: the candidate papers (see ASSETS.md), chosen with paper-picker.ts. Once one is chosen,
+   its rules move to shared/paper.css. Loaded after all other styles.
+
+   A paper is always shown at one size, never stretched to fit: the plain sheet is 1475 by 820, from a
+   file that matches the screen's pixel density. */
+:root:not([data-paper='plain']) :is(.slip, .record) {
+  --ink-soft: var(--ink-soft-textured);
+  --gold-soft: var(--gold-soft-textured);
+
+  background: var(--paper) var(--sheet-part, 90% 100%) / 1475px 820px url('./assets/papers/washi-2x.webp');
+  background-image: image-set(
+    url('./assets/papers/washi-1x.webp') 1x,
+    url('./assets/papers/washi-2x.webp') 2x,
+    url('./assets/papers/washi-3x.webp') 3x
+  );
+}
+
+:root:not([data-paper='plain']) :is(.slip, .record)::before {
+  content: none;
+}
+
+/* The final record is narrow and tall (1090 on a phone after ten rounds), so it has the same sheet turned on its side. */
+:root:not([data-paper='plain']) .record {
+  background-position: center;
+  background-size: 660px 1210px;
+  background-image: image-set(
+    url('./assets/papers/washi-tall-2x.webp') 2x,
+    url('./assets/papers/washi-tall-3x.webp') 3x
+  );
+}
+
+/* Each poem of a round has its own part of the plain sheet, or its own marbled sheet. That goes by its
+   place in the round alone, so it says nothing about the groups. */
+[data-sheet='1'] {
+  --sheet-part: 90% 100%;
+  --marbled: url('./assets/papers/marbled-1.webp');
+}
+
+[data-sheet='2'] {
+  --sheet-part: 10% 60%;
+  --marbled: url('./assets/papers/marbled-2.webp');
+}
+
+[data-sheet='3'] {
+  --sheet-part: 100% 40%;
+  --marbled: url('./assets/papers/marbled-3.webp');
+}
+
+[data-sheet='4'] {
+  --sheet-part: 60% 0%;
+  --marbled: url('./assets/papers/marbled-4.webp');
+}
+
+[data-sheet='5'] {
+  --sheet-part: 0% 0%;
+  --marbled: url('./assets/papers/marbled-5.webp');
+}
+
+/* The gold-flaked border. Its strips are 920 (across) and 1060 (down) long before anything repeats. */
+:root[data-paper='border'] :is(.slip, .record)::before {
+  content: '';
+  inset: 0;
+  border: 12px solid transparent;
+  border-image: url('./assets/papers/gold-rim.webp') 36 / 12px repeat;
+}
+
+/* The poem's number stands clear of the border's corner. */
+:root[data-paper='border'] .slip-no {
+  top: 1.25rem;
+  left: 1.4rem;
+}
+
+/* Marbled poem paper, on poems only, under a thin veil that keeps the text easy to read. */
+:root[data-paper='marbled'] .slip[data-sheet] {
+  --veil: color-mix(in srgb, var(--paper) 25%, transparent);
+
+  background:
+    linear-gradient(var(--veil), var(--veil)),
+    var(--marbled) center / 760px 826px,
+    var(--paper);
+}
+
+/* A revealed poem can be as wide as the screen's content. */
+:root[data-paper='marbled'] .revealed .slip[data-sheet] {
+  background-size: auto, 920px 1000px, auto;
+}
+
+@media (width < 40rem) {
+  :root[data-paper='marbled'] :is(.slip, .revealed .slip)[data-sheet] {
+    background-size: auto, 640px 696px, auto;
+  }
+}
+
+/* A thin tab on the left edge, where it covers no button at any size. */
+.paper-picker {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  min-height: 0;
+  padding: 0.7rem 0.1rem;
+  font: var(--size-tiny) / 1 var(--serif);
+  writing-mode: vertical-rl;
+  color: var(--text);
+  background: var(--lacquer);
+  border: 1px solid var(--gold-soft);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+}

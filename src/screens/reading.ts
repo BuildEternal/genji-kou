@@ -12,7 +12,7 @@ export const reading: Screen = {
   html: state => `
     <section class="reading">
       <h1 class="sr-only" tabindex="-1">Poem ${state.position + 1} of 5</h1>
-      <div class="reading-body">${tips(state)}<article class="slip sized-poem unfold"><p class="slip-no">${state.position + 1}</p>${poemHtml(state.db, state.cards[state.position].poem)}</article></div>
+      <div class="reading-body">${tips(state)}<article class="slip sized-poem unfold" data-sheet="${state.position + 1}"><p class="slip-no">${state.position + 1}</p>${poemHtml(state.db, state.cards[state.position].poem)}</article></div>
       ${tray(state)}
       <div class="actions"><button id="next" class="primary" type="button">${state.position === 4 ? 'Group Poems' : 'Next Poem'}</button></div>
     </section>`,
