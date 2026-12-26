@@ -43,6 +43,21 @@ ever scaled down, and lightened a little. No AI tool was used on any of them.
 | `gold-rim.webp` | [Album of twenty-four paintings](https://asia.si.edu/object/F1904.119/), school of Kano Tan'yu, 17th century, F1904.119 | FS-7007_03 to FS-7010_01 | Strips of the gold-flaked mount from the edges of several pages, matched in tone and joined end to end where there are no flakes |
 | `marbled-1.webp` to `marbled-5.webp` | [Album of paintings and calligraphy depicting scenes from *The Tale of Genji*](https://asia.si.edu/object/F1932.27.1-30/), Tosa Mitsunori (1583-1638) and court calligraphers, early 17th century, F1932.27.1-30 | FS-8192_21, FS-8192_22, FS-8192_09, FS-8193_13, FS-8193_15 | The calligraphy was removed: the brush strokes (about 5 to 6% of each page) were filled from the paper around them with OpenCV's `inpaint` (Telea's method, 2004), with grain copied from the same page |
 
+## Icons (in `src/screens/grouping.ts`)
+
+| Icon | Original | Author | License |
+| --- | --- | --- | --- |
+| Reread (open book) | [`book-open`](https://lucide.dev/icons/book-open), v1.96.0, line thinned from 2 to 1.6 | Lucide Icons and Contributors | [ISC](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
+
+ISC notice: Copyright (c) 2026 Lucide Icons and Contributors. Permission to use, copy, modify, and/or
+distribute this software for any purpose with or without fee is hereby granted, provided that the
+above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED
+"AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL,
+DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE,
+DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
+OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
 ## Images
 
 None yet. Candidates (public domain): Ogata Gekkō's *Genji gojūyon-jō*
