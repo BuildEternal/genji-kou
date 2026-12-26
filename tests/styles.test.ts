@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-// Each screen's stylesheet holds rules for that screen alone; what several screens share is in
-// src/shared. These tests fail when a rule in one screen's file could reach another screen.
+// What Stylelint (stylelint.config.js) cannot see in the stylesheets, because it depends on this
+// game's own files: that each screen's styles stay inside that screen, and that none are left over.
+// How the screens come out in a browser is the work of scripts/check-layout.mjs.
 
 const texts: Record<string, string> = {
   ...import.meta.glob<string>('../src/screens/*.css', { query: '?raw', import: 'default', eager: true }),
@@ -68,5 +69,15 @@ describe('stylesheets', () => {
   it('loads every shared stylesheet', () => {
     const index = sheets('shared').find(({ name }) => name === 'index')!.css;
     for (const { name } of sheets('shared')) if (name !== 'index') expect(index).toContain(`'./${name}.css'`);
+  });
+
+  it('has no styles for a class that the game does not use', () => {
+    const code = Object.values(import.meta.glob<string>('../src/**/*.ts', { query: '?raw', import: 'default', eager: true })).join('\n');
+    const word = (text: string) => new RegExp(`(?<![\\w-])${text}(?![\\w-])`).test(code);
+    // A class such as dye-ai is put together in the code, from `dye-${...}` and 'ai'.
+    const known = (name: string) => word(name) || [...name.matchAll(/-/g)].some(({ index }) => code.includes(`${name.slice(0, index)}-\${`) && word(name.slice(index + 1)));
+    const classes = new Set([...sheets('shared'), ...sheets('screens')].flatMap(({ css }) => [...css.matchAll(/\.([a-z][\w-]*)(?=[^{};]*\{)/g)].map(([, name]) => name)));
+    expect(classes.size).toBeGreaterThan(0);
+    expect([...classes].filter(name => !known(name))).toEqual([]);
   });
 });

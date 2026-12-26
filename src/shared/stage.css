@@ -1,9 +1,37 @@
 /* The place under the top bar where a screen stands, and how one screen gives way to the next. */
-.stage { flex: 1; width: min(60rem, 100% - 2rem); margin: 0 auto; padding: clamp(1.5rem, 4vw, 3rem) 0 3rem; outline: none; }
+.stage {
+  flex: 1;
+  width: min(60rem, 100% - 2rem);
+  margin: 0 auto;
+  padding: 3rem 0;
+  outline: none;
+}
+
+@media (width < 40rem) {
+  .stage {
+    padding-top: 1.5rem;
+  }
+}
+
 /* The menus and the playing screens are exactly as tall as the window. */
-#app:has(.one-window:not(.leaving)) { height: 100dvh; min-height: 0; overflow: hidden; }
+#app:has(.one-window:not(.leaving)) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
 
 /* The game's screens fade in over the last one as it fades out. */
-.stage:not(.stage-intro) > .after-old { animation: fade-in .35s ease .1s both; }
-.no-clicks { pointer-events: none; }
-.stage.leaving { flex: none; min-height: 0; pointer-events: none; animation: fade-out .18s ease-out forwards; }
+.stage:not(.stage-intro) > .after-old {
+  animation: fade-in 0.35s ease 0.1s both;
+}
+
+.no-clicks {
+  pointer-events: none;
+}
+
+.stage.leaving {
+  flex: none;
+  min-height: 0;
+  pointer-events: none;
+  animation: fade-out 0.18s ease-out forwards;
+}

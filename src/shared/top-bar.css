@@ -1,35 +1,198 @@
 /* The top bar (top-bar.ts). */
-.top { --side: clamp(1rem, 4vw, 2.5rem); --gap: .5rem; position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: var(--bar); padding: .5rem var(--side); }
-.top.in-game { position: relative; } /* long game pages carry it along as they scroll */
-.brand { display: flex; align-items: center; gap: .6rem; color: var(--text); text-decoration: none; font-size: 1.55rem; letter-spacing: .15em; white-space: nowrap; }
-.brand [lang="ja"] { display: block; margin: 0; font-size: 1.35rem; line-height: 1; letter-spacing: .15em; text-box: trim-both text; }
-.brand-en { display: block; margin-left: .9rem; font-size: .8rem; line-height: 1; letter-spacing: .3em; text-transform: uppercase; color: var(--text-soft); text-box: trim-both cap alphabetic; translate: 0 .16em; } /* caps centered on the kanji ink, which sits low in its em box */
-button.brand { min-height: 0; padding: 0; background: none; border: 0; border-radius: 2px; font-family: var(--serif); font-weight: 400; cursor: pointer; }
-.brand > * { flex: none; }
-.brand-ja { white-space: nowrap; }
+.top {
+  --side: 2.5rem;
+  --gap: 0.5rem;
+
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--bar);
+  padding: 0.5rem var(--side);
+}
+
+/* Long game pages carry it along as they scroll. */
+.top.in-game {
+  position: relative;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  text-decoration: none;
+  font-size: var(--size-heading);
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+}
+
+.brand [lang='ja'] {
+  display: block;
+  margin: 0;
+  font-size: var(--size-name);
+  line-height: 1;
+  letter-spacing: 0.15em;
+  text-box: trim-both text;
+}
+
+/* Caps centered on the kanji ink, which sits low in its em box. */
+.brand-en {
+  display: block;
+  margin-left: 0.9rem;
+  font-size: var(--size-label);
+  line-height: 1;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  text-box: trim-both cap alphabetic;
+  translate: 0 0.16em;
+  transition: opacity 0.25s ease 0.4s; /* once the kanji have nearly landed */
+}
+
+button.brand {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  font-family: var(--serif);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.brand > * {
+  flex: none;
+}
+
+.brand-ja {
+  white-space: nowrap;
+}
+
 /* The corner title. On home it is hidden there: the kanji travel to the middle (moveTitle in app.ts)
    while the romaji beside them fades. Between two menus neither changes. */
-.brand-en { transition: opacity .25s ease .4s; } /* once the kanji have nearly landed */
-.at-home .brand-en { opacity: 0; transition: opacity .12s ease; }
-.at-home .brand-ja { visibility: hidden; }
-.where { position: absolute; right: calc(var(--side) + 2.5rem + var(--gap)); top: 50%; translate: 0 calc(-50% + .1em); max-width: calc(100% - 2 * var(--side) - 7.16rem - 2 * var(--gap)); font-size: clamp(.8rem, 3.5vw, .9rem); line-height: 1.4; text-align: right; color: var(--text-soft); opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s .18s; }
-.in-game .where { opacity: 1; visibility: visible; transition: opacity .35s ease .1s, visibility 0s; }
-.where .gone { position: absolute; white-space: nowrap; }
-.icon-button { font: inherit; font-size: .85rem; color: var(--text-soft); background: transparent; border: 1px solid rgba(200, 163, 90, .35); border-radius: 999px; padding: .3rem .9rem; cursor: pointer; }
-.icon-button.sound { flex: none; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; min-height: 0; padding: 0; color: var(--gold); border-radius: 50%; transition: background .3s, color .3s, border-color .3s; }
-@media (hover: hover) { .icon-button.sound:hover { background: rgba(200, 163, 90, .12); } }
-.icon-button.sound[aria-pressed="false"] { color: var(--text-soft); border-color: rgba(181, 166, 144, .3); }
-.icon-button.sound .mute, .icon-button.sound[aria-pressed="false"] .wave { display: none; }
-.icon-button.sound[aria-pressed="false"] .mute { display: inline; }
+.at-home .brand-en {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.at-home .brand-ja {
+  visibility: hidden;
+}
+
+.where {
+  position: absolute;
+  right: calc(var(--side) + 2.5rem + var(--gap));
+  top: 50%;
+  translate: 0 calc(-50% + 0.1em);
+  max-width: calc(100% - 2 * var(--side) - 7.16rem - 2 * var(--gap));
+  font-size: var(--size-small);
+  line-height: 1.4;
+  text-align: right;
+  color: var(--text-soft);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.18s ease,
+    visibility 0s 0.18s;
+}
+
+.in-game .where {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.35s ease 0.1s,
+    visibility 0s;
+}
+
+.where .gone {
+  position: absolute;
+  white-space: nowrap;
+}
+
+.icon-button {
+  font: inherit;
+  font-size: var(--size-small);
+  color: var(--text-soft);
+  background: transparent;
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  cursor: pointer;
+}
+
+.icon-button.sound {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  min-height: 0;
+  padding: 0;
+  color: var(--gold);
+  border-radius: 50%;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s;
+}
+
+@media (hover: hover) {
+  .icon-button.sound:hover {
+    background: var(--gold-wash);
+  }
+}
+
+.icon-button.sound[aria-pressed='false'] {
+  color: var(--text-soft);
+  border-color: color-mix(in srgb, var(--text-soft) 30%, transparent);
+}
+
+.icon-button.sound .mute,
+.icon-button.sound[aria-pressed='false'] .wave {
+  display: none;
+}
+
+.icon-button.sound[aria-pressed='false'] .mute {
+  display: inline;
+}
 
 @media (width < 40rem) {
-  .in-game .brand-en { opacity: 0; transition: opacity .12s ease; } /* the round and score take its place */
+  .top {
+    --side: 1rem;
+  }
+
+  .where {
+    font-size: var(--size-label);
+  }
+
+  /* The round and score take its place. */
+  .in-game .brand-en {
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   /* The title fades out of one place and into the other instead of traveling. */
-  .brand-ja { transition: opacity .3s ease .1s; }
-  .at-home .brand-ja { opacity: 0; transition: opacity .18s ease, visibility 0s .18s; }
-  .brand-en { transition-delay: .1s; }
-  .at-home .brand-en { transition-delay: 0s; }
+  .brand-ja {
+    transition: opacity 0.3s ease 0.1s;
+  }
+
+  .at-home .brand-ja {
+    opacity: 0;
+    transition:
+      opacity 0.18s ease,
+      visibility 0s 0.18s;
+  }
+
+  .brand-en {
+    transition-delay: 0.1s;
+  }
+
+  .at-home .brand-en {
+    transition-delay: 0s;
+  }
 }

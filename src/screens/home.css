@@ -1,43 +1,155 @@
 /* Home: the title, the way into the menus, and a little incense smoke. */
 .screen-home {
-  h1 { margin: 0 0 .75rem; display: grid; justify-items: center; gap: .4rem; font-size: inherit; }
-  .title-ja { white-space: nowrap; font-size: clamp(3.5rem, min(11vw, 17dvh), 6.5rem); letter-spacing: .3em; margin-right: -.3em; line-height: 1.1; text-shadow: 0 0 40px rgba(200, 163, 90, .25); }
-  .title-en { font-size: .95rem; letter-spacing: .6em; margin-right: -.6em; text-transform: uppercase; color: var(--gold); }
-  .tagline { margin: 0 0 min(2.25rem, 5dvh); font-size: .95rem; color: var(--text-soft); }
-  .menu-buttons { display: grid; gap: .8rem; width: min(16rem, 100%); }
-  .menu-buttons button { width: 100%; }
+  h1 {
+    margin: 0 0 0.75rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.4rem;
+    font-size: inherit;
+  }
+
+  .title-ja {
+    white-space: nowrap;
+    font-size: var(--size-game-title);
+    letter-spacing: 0.3em;
+    margin-right: -0.3em;
+    line-height: 1.1;
+    text-shadow: 0 0 40px color-mix(in srgb, var(--gold) 25%, transparent);
+  }
+
+  .title-en {
+    font-size: var(--size-normal);
+    letter-spacing: 0.6em;
+    margin-right: -0.6em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .tagline {
+    margin: 0 0 2.25rem;
+    font-size: var(--size-normal);
+    color: var(--text-soft);
+  }
+
+  .menu-buttons {
+    display: grid;
+    gap: 0.8rem;
+    width: min(16rem, 100%);
+  }
+
+  .menu-buttons button {
+    width: 100%;
+  }
 
   /* Three soft wisps, drawn in CSS. */
-  .smoke { position: absolute; top: -1rem; left: 50%; width: 10rem; height: 14rem; transform: translateX(-50%); pointer-events: none; animation: fade-in 2s ease both; }
-  .smoke span { position: absolute; bottom: 0; left: 50%; width: 3rem; height: 3rem; margin-left: -1.5rem; border-radius: 50%; background: radial-gradient(circle, rgba(236, 226, 207, .16), transparent 70%); filter: blur(6px); animation: rise 9s ease-in infinite; }
-  .smoke span:nth-child(2) { animation-delay: -3s; }
-  .smoke span:nth-child(3) { animation-delay: -6s; }
+  .smoke {
+    position: absolute;
+    top: -1rem;
+    left: 50%;
+    width: 10rem;
+    height: 14rem;
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: fade-in 2s ease both;
+  }
+
+  .smoke span {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 3rem;
+    height: 3rem;
+    margin-left: -1.5rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--text) 16%, transparent), transparent 70%);
+    filter: blur(6px);
+    animation: rise 9s ease-in infinite;
+  }
+
+  .smoke span:nth-child(2) {
+    animation-delay: -3s;
+  }
+
+  .smoke span:nth-child(3) {
+    animation-delay: -6s;
+  }
 
   /* Only the parts around the title slide: the title itself travels (moveTitle in app.ts). */
-  &.enter-forward > :not(h1, .smoke) { animation: screen-in-forward .38s cubic-bezier(.25, .7, .3, 1) both; }
-  &.enter-back > :not(h1, .smoke) { animation: screen-in-back .38s cubic-bezier(.25, .7, .3, 1) both; }
-  &.after-old[class*="enter-"] > :not(h1, .smoke) { animation-delay: .12s; }
-  &[class*="enter-"] .title-en { animation: fade-in .4s ease .3s both; }
-  &.leaving .title-ja { visibility: hidden; } /* the corner title has set off from here */
-  &.leaving :is(.smoke, .title-en) { animation: fade-out .18s ease-out forwards; }
-  &.leaving.exit-forward > :not(h1, .smoke) { animation: screen-out-forward .18s ease-out forwards; }
+  &.enter-forward > :not(h1, .smoke) {
+    animation: screen-in-forward 0.38s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+  }
+
+  &.enter-back > :not(h1, .smoke) {
+    animation: screen-in-back 0.38s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+  }
+
+  &.after-old[class*='enter-'] > :not(h1, .smoke) {
+    animation-delay: 0.12s;
+  }
+
+  &[class*='enter-'] .title-en {
+    animation: fade-in 0.4s ease 0.3s both;
+  }
+
+  /* The corner title has set off from here. */
+  &.leaving .title-ja {
+    visibility: hidden;
+  }
+
+  &.leaving :is(.smoke, .title-en) {
+    animation: fade-out 0.18s ease-out forwards;
+  }
+
+  &.leaving.exit-forward > :not(h1, .smoke) {
+    animation: screen-out-forward 0.18s ease-out forwards;
+  }
 
   /* A low window, such as a phone on its side: use the width. */
   @media (width >= 40rem) and (height < 38rem) {
-    .menu-buttons { grid-template-columns: repeat(3, 1fr); width: min(36rem, 100%); }
+    .tagline {
+      margin-bottom: 1.25rem;
+    }
+
+    .menu-buttons {
+      grid-template-columns: repeat(3, 1fr);
+      width: min(36rem, 100%);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .smoke { display: none; }
+    .smoke {
+      display: none;
+    }
+
     /* The title fades out of one place and into the other instead of traveling. */
-    &[class*="enter-"] :is(.title-ja, .title-en) { animation: fade-in .35s ease .1s both; }
-    &.leaving .title-ja { visibility: visible; animation: fade-out .18s ease-out forwards; }
+    &[class*='enter-'] :is(.title-ja, .title-en) {
+      animation: fade-in 0.35s ease 0.1s both;
+    }
+
+    &.leaving .title-ja {
+      visibility: visible;
+      animation: fade-out 0.18s ease-out forwards;
+    }
   }
 }
 
 @keyframes rise {
-  0% { transform: translate(0, 0) scale(.6); opacity: 0; }
-  15% { opacity: .9; }
-  50% { transform: translate(-1.2rem, -6rem) scale(1.6); opacity: .6; }
-  100% { transform: translate(1rem, -13rem) scale(2.6); opacity: 0; }
+  0% {
+    transform: translate(0, 0) scale(0.6);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: translate(-1.2rem, -6rem) scale(1.6);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: translate(1rem, -13rem) scale(2.6);
+    opacity: 0;
+  }
 }

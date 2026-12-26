@@ -6,6 +6,8 @@ where DIR holds NotoSerifJP[wght].ttf, Newsreader[opsz,wght].ttf and
 Newsreader-Italic[opsz,wght].ttf (from ofl/notoserifjp and ofl/newsreader).
 Needs: pip install fonttools brotli
 
+Run it again when tests/fonts.test.ts finds a character that the fonts lack.
+
 Noto Serif JP keeps every character at or above U+3000 in the data and source
 files plus all kana and CJK punctuation, as static 500 and 700 weights.
 Newsreader keeps Latin, Latin-1 and Latin Extended-A (for ō, ū) with its weight
@@ -26,9 +28,11 @@ def save(font, name, unicodes):
     font.flavor = 'woff2'; font.save(out / name)
     print(name, (out / name).stat().st_size, 'bytes')
 
-files = [root / 'data/genji_poems.json', root / 'data/genji_buckets.json', *sorted((root / 'src').glob('*.ts'))]
+files = [root / 'data/genji_poems.json', root / 'data/genji_buckets.json', *sorted((root / 'src').rglob('*.ts')), *sorted((root / 'src').rglob('*.css'))]
 cjk = {ord(c) for f in files for c in f.read_text(encoding='utf8') if ord(c) >= 0x3000}
 cjk |= set(range(0x3000, 0x3100)) | set(range(0xff01, 0xff5f))
+# What the Japanese fonts hold, for tests/fonts.test.ts to compare with what the game shows.
+(out / 'noto-serif-jp.txt').write_text(''.join(map(chr, sorted(cjk))) + '\n', encoding='utf8')
 for weight in (500, 700):
     font = instancer.instantiateVariableFont(TTFont(src / 'NotoSerifJP[wght].ttf'), {'wght': weight})
     save(font, f'noto-serif-jp-{weight}.woff2', cjk)

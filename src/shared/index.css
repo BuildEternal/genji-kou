@@ -1,6 +1,10 @@
 /* What the screens share on purpose. A rule here can change every screen, so a rule that only one
    screen needs goes in that screen's own file, in src/screens. Later files win over earlier ones,
-   and the screens' own files win over all of these. */
+   and the screens' own files win over all of these.
+
+   There are three layouts: phones, (width < 40rem); low windows such as a phone on its side,
+   (width >= 40rem) and (height < 38rem); and all others. Within a layout every size is fixed. Only
+   the paper of a poem and the board follow the window, and a poem's type follows its paper. */
 @import './base.css';
 @import './controls.css';
 @import './top-bar.css';
