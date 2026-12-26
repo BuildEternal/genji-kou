@@ -83,18 +83,29 @@ and the full player flow in a simulated DOM.
 │   └── genji_glosses.json            # Provisional English gloss per poem
 ├── docs/PROJECT_CONTEXT.md           # Design rationale, trials, decisions
 ├── scripts/
+│   ├── check-layout.mjs              # Check every screen in every window size
 │   ├── make-demo.mjs                 # Package the single-file offline demo
 │   └── subset_fonts.py               # Rebuild the bundled font subsets
 ├── src/
 │   ├── main.ts                       # Validate the data and start the game
-│   ├── app.ts                        # The game: title, reading, coloring, reveal
+│   ├── app.ts                        # The game: moves between the screens
+│   ├── screens/                      # One .ts (content, controls) and one .css (looks) per screen
+│   │   ├── home, howto, credits, start, custom   # Before a game
+│   │   ├── reading, grouping, popup              # A round (popup: a reopened poem)
+│   │   ├── results, summary                      # The reveal and the final record
+│   │   └── screen.ts                 # What a screen is, and what it can ask the game to do
+│   ├── shared/                       # What several screens use on purpose
+│   │   ├── index.css                 # Loads the shared styles, in order
+│   │   ├── base, controls, stage, menus, play, paper, patterns (.css)
+│   │   └── top-bar, poem, parts, text, motion (.ts)
+│   ├── game.ts                       # Settings, presets, scoring, practice round
+│   ├── state.ts                      # Everything that changes while the game runs
 │   ├── round.ts                      # Round generator and round rules
 │   ├── genjikou.ts                   # The 52 patterns, draw odds, diagram SVG
 │   ├── buckets.ts                    # Bucket, shared-word and gloss schemas and checks
 │   ├── normalize.ts                  # Kana and English normalization for the echo check
 │   ├── sound.ts                      # Sound playback and the on/off setting
 │   ├── touch.ts                      # Taps and holds on phones; no zoom on quick taps
-│   ├── style.css                     # Game styles and fonts
 │   └── assets/                       # Fonts and sounds (see ASSETS.md)
 ├── tests/                            # Vitest tests
 ├── index.html

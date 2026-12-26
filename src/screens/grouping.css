@@ -1,0 +1,60 @@
+/* The answer: a circle for each poem on a board, under a live drawing of the pattern. */
+.grouping {
+  --least: 28rem; gap: min(1rem, 1.7dvh); text-align: center;
+
+  h1 { font-size: clamp(1.5rem, min(5vw + .4rem, 5.5dvh), 2.8rem); line-height: 1.2; margin: 0; }
+  .lead { margin: 0 auto; font-size: clamp(.9rem, min(2.2dvh, 3.7vw), 1rem); line-height: 1.4; text-wrap: balance; }
+  .lead > span { display: block; } /* a line for each instruction */
+  .lead svg { display: inline-block; width: 1.15em; height: 1.15em; margin: 0 .1em; vertical-align: -.22em; }
+  .tip ~ .lead .goal { display: none; } /* the practice tip has just said it */
+  .lead .by-touch { display: none; }
+  @media (hover: none) {
+    .lead .by-mouse { display: none; }
+    .lead .by-touch { display: inline; }
+    .lead > .by-touch { display: block; }
+  }
+  .answer-board { flex: 1; min-height: 0; display: flex; flex-direction: column; width: min(30rem, 100%); margin: 0 auto; padding: .9rem 1rem .8rem; background: linear-gradient(180deg, var(--lacquer-2), var(--lacquer)); border: 1px solid rgba(200, 163, 90, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 20px 50px rgba(0, 0, 0, .5); -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  .answer-board > :not(.live-pattern) { flex: none; }
+  .live-pattern { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+  .live-pattern .genjikou { flex: 0 1 12rem; min-height: 0; width: 100%; color: var(--gold); }
+  /* Always the height of a pattern's name and its line of English, so that nothing moves when the name appears. */
+  .live-name { flex: none; height: 3.4rem; margin: .3rem 0 .5rem; display: grid; align-content: center; line-height: 1.5rem; }
+  .live-name [lang="ja"] { line-height: 1; }
+  .dye-row, .reread-row { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .dye-slot { display: grid; justify-items: center; gap: .35rem; }
+  .dye { width: clamp(2.8rem, 12vw, 3.6rem); min-height: 0; padding: 0; line-height: 1; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; color: #fff; border: 2px solid rgba(255, 255, 255, .15); cursor: pointer; transition: transform .15s, background .25s, box-shadow .25s; }
+  @media (hover: hover) { .dye:hover { transform: scale(1.06); } }
+  .dye:active, .dye.pressed { transform: scale(.94); }
+  .dye.empty { background: transparent; border: 2px dashed rgba(200, 163, 90, .55); }
+  .dye span { display: block; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+  .dye-ai { background: var(--ai); box-shadow: 0 0 16px rgba(43, 74, 126, .7); }
+  .dye-beni { background: var(--beni); box-shadow: 0 0 16px rgba(192, 57, 43, .7); }
+  .dye-kuchinashi { background: var(--kuchinashi); color: var(--ink); box-shadow: 0 0 16px rgba(225, 169, 58, .6); }
+  .dye-kuchinashi span { text-shadow: none; }
+  .dye-matsuba { background: var(--matsuba); box-shadow: 0 0 16px rgba(62, 107, 63, .7); }
+  .dye-fuji { background: var(--fuji); box-shadow: 0 0 16px rgba(138, 106, 168, .7); }
+  .dye-no { font-size: .85rem; color: var(--text-soft); }
+  .reread-row { margin-top: .3rem; }
+  .reread { justify-self: center; display: grid; place-items: center; width: 2.75rem; height: 2.5rem; margin: 0; min-height: 0; padding: 0; color: var(--text-soft); background: none; border: 0; border-radius: 4px; cursor: pointer; transition: color .2s; }
+  @media (hover: hover) { .reread:hover { color: var(--gold); } }
+  .reread svg { display: block; }
+
+  /* A low window: the board on the right, everything else on the left. */
+  @media (width >= 40rem) and (height < 38rem) {
+    --least: 14.5rem; gap: min(.75rem, 2.2dvh) 1.5rem; grid-template: 1fr repeat(4, auto) 1fr / minmax(0, 1fr) minmax(0, 1.25fr);
+    > * { grid-column: 1; }
+    > h1 { grid-row: 2; }
+    > .tip { grid-row: 3; }
+    > .lead { grid-row: 4; }
+    > .actions { grid-row: 5; }
+    > .answer-board { grid-area: 1 / 2 / -1 / 3; align-self: center; height: 100%; max-height: 26rem; width: 100%; padding: .7rem 1rem .6rem; }
+    .dye { width: clamp(2.4rem, 7.5vw, 3rem); }
+    .live-name { margin: .2rem 0 .3rem; }
+    .reread-row { margin-top: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dye { transition: background .25s, box-shadow .25s; }
+    .dye:is(:hover, :active, .pressed) { transform: none; }
+  }
+}

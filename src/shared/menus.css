@@ -1,0 +1,49 @@
+/* Home and its menus: one screen at a time, always exactly the height of the window. The heading
+   and buttons stay put; if a small phone cannot fit the middle, only .menu-scroll scrolls. */
+main.stage-intro { flex: none; width: min(60rem, 100% - 2rem); height: 100dvh; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; padding: var(--bar) 0 max(1rem, env(safe-area-inset-bottom)); }
+.menu-screen { grid-area: 1 / 1; position: relative; width: 100%; max-height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.menu-screen > * { flex: none; }
+/* Sizes and spacing tighten little by little in lower windows, never all at once at some height. */
+.menu-screen > h1 { font-size: clamp(1.5rem, min(5vw + .75rem, 7dvh), 2.8rem); margin: 0 0 min(1.1rem, 2.2dvh); }
+.menu-screen .actions { width: 100%; gap: .6rem; margin: min(1.4rem, 2.8dvh) 0 0; }
+.menu-screen .actions button { min-width: 9.5rem; }
+.menu-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--gold-soft) transparent; }
+/* The paper on a menu. Its frame holds still and the text or the form scrolls inside it. */
+.menu-screen .slip { box-shadow: 0 6px 20px -4px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(142, 116, 67, .35); flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; text-align: left; }
+
+/* How to Play and Credits: a page of paper. */
+.page h2 { margin: 1.1rem 0 .3rem; font: 600 .8rem var(--serif); letter-spacing: .18em; text-transform: uppercase; color: var(--gold-soft); }
+.page p, .page li { font-size: .95rem; line-height: 1.55; margin: .3rem 0; }
+.slip.page { width: min(40rem, 100%); padding: .8rem .6rem 1.1rem; }
+.slip.page .menu-scroll { padding-top: .7rem; padding-inline: clamp(.9rem, 4vw, 2rem); }
+/* Long text fades out at the edges it scrolls past; its padding keeps the first and last lines clear of the fade. */
+.slip.page .menu-scroll { padding-bottom: 1.25rem; mask-image: linear-gradient(transparent, #000 .7rem calc(100% - 1.25rem), transparent); }
+.page .menu-scroll > :first-child { margin-top: 0; }
+
+/* Slides: forward screens arrive from the right and leave to the left; Back reverses both. Home has
+   slides of its own (home.css), because its title travels to the top bar instead. */
+.menu-screen:not(.screen-home).enter-forward { animation: screen-in-forward .38s cubic-bezier(.25, .7, .3, 1) both; }
+.menu-screen:not(.screen-home).enter-back { animation: screen-in-back .38s cubic-bezier(.25, .7, .3, 1) both; }
+/* The last screen is still leaving under the new one, so the new one waits a moment. */
+.menu-screen:not(.screen-home).after-old[class*="enter-"] { animation-delay: .12s; }
+.menu-screen.leaving { pointer-events: none; }
+.menu-screen:not(.screen-home).leaving { animation: fade-out .18s ease-out forwards; }
+.menu-screen:not(.screen-home).leaving.exit-forward { animation: screen-out-forward .18s ease-out forwards; }
+.menu-screen:not(.screen-home).leaving.exit-back { animation: screen-out-back .18s ease-out forwards; }
+@keyframes screen-in-forward { from { opacity: 0; transform: translateX(2.5rem); } }
+@keyframes screen-in-back { from { opacity: 0; transform: translateX(-2.5rem); } }
+@keyframes screen-out-forward { to { opacity: 0; transform: translateX(-1.5rem); } }
+@keyframes screen-out-back { to { opacity: 0; transform: translateX(1.5rem); } }
+
+/* Phones. The smallest window aimed at is 360 by 550: a 360 by 640 phone, or an iPhone SE, less the browser's own bars. */
+@media (width < 40rem) {
+  .menu-screen .actions { flex-wrap: nowrap; }
+  .menu-screen .actions button { min-width: 0; flex: 1 1 0; padding-inline: .5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes screen-in-forward { from { opacity: 0; } }
+  @keyframes screen-in-back { from { opacity: 0; } }
+  @keyframes screen-out-forward { to { opacity: 0; } }
+  @keyframes screen-out-back { to { opacity: 0; } }
+}

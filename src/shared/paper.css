@@ -1,0 +1,38 @@
+/* Paper: the sheet itself, and a poem on it (poem.ts). */
+.slip { position: relative; color: var(--ink); background: linear-gradient(180deg, var(--paper), var(--paper-2)); border-radius: 2px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(142, 116, 67, .35); padding: clamp(1.5rem, 4vw, 2.75rem); }
+.slip::before { content: ''; position: absolute; inset: .45rem; border: 1px solid rgba(142, 116, 67, .3); pointer-events: none; }
+.slip-no { position: absolute; top: .9rem; left: 1.1rem; margin: 0; font: italic 1rem var(--serif); color: var(--gold-soft); }
+.slip-body { display: flex; gap: clamp(1rem, 4vw, 2.5rem); align-items: flex-start; }
+.slip .en { flex: 1; }
+.slip blockquote { font-family: var(--serif); margin: .5rem 0 .75rem; font-size: clamp(1.35rem, 3vw, 1.75rem); line-height: 1.5; }
+.slip .ja { margin: 0; writing-mode: vertical-rl; font-size: 1.15rem; line-height: 2; letter-spacing: .12em; color: var(--ink-soft); max-height: 14em; display: block; }
+.slip .ja span { display: block; }
+.slip .ja span + span { margin-block-start: .35em; }
+/* Narrow slips (three to a row on the results page, or a small screen): Japanese above, English below. */
+.slip { container-type: inline-size; }
+@container (max-width: 34rem) {
+  .slip-body { flex-direction: column-reverse; align-items: center; gap: 1rem; }
+  .slip .en { align-self: stretch; }
+  .slip .ja { max-height: none; }
+}
+@media (width < 40rem) {
+  .slip-body { flex-direction: column-reverse; align-items: center; }
+  .slip .ja { max-height: 12em; }
+}
+
+/* The paper is one size for every poem. Its type and margins are measured in shares of the paper
+   itself (cqi, cqb), not of the window, so while the paper keeps its size nothing on it changes, and
+   when it shrinks everything shrinks with it, evenly. */
+.sized-poem { container-type: size; padding: 0; width: min(40rem, 100%); }
+/* The poem sits in the middle. Taller paper has the Japanese above the English. If the window is too
+   small for a long poem, it scrolls inside. */
+.sized-poem .slip-body { flex-direction: column; align-items: safe center; justify-content: safe center; gap: 1.1em; padding: 1.4em 1.5em; font-size: clamp(1rem, min(5.7cqi, var(--by-height, 5.3cqb)), 1.5rem); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--gold-soft) transparent; }
+.sized-poem .en { flex: none; order: 1; align-self: stretch; }
+.sized-poem blockquote { margin: 0; font-size: 1em; line-height: 1.45; }
+.sized-poem .ja { flex: none; font-size: .95em; line-height: 1.9; max-height: none; }
+@container (min-aspect-ratio: 5 / 4) {
+  .sized-poem .slip-body { flex-direction: row; gap: 1.2em; padding: min(1.1em, 5cqb) 1.5em; font-size: clamp(1rem, min(4.4cqi, var(--by-height, 7.2cqb)), 1.75rem); }
+  .sized-poem .en { flex: 1; order: 0; align-self: center; }
+  .sized-poem .ja { font-size: .78em; }
+}
+.sized-poem .slip-no { left: .85rem; }

@@ -1,0 +1,11 @@
+/* What the screens share on purpose. A rule here can change every screen, so a rule that only one
+   screen needs goes in that screen's own file, in src/screens. Later files win over earlier ones,
+   and the screens' own files win over all of these. */
+@import './base.css';
+@import './controls.css';
+@import './top-bar.css';
+@import './stage.css';
+@import './menus.css';
+@import './patterns.css';
+@import './paper.css';
+@import './play.css';
