@@ -1,23 +1,105 @@
 /* Buttons, and the short texts around them. */
-.actions { position: relative; /* above the soft shadow a paper slip casts, not under it */ display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; margin: 2rem 0 1rem; }
-button.primary, button.secondary { font: 600 1rem var(--serif); letter-spacing: .04em; padding: .8rem 1.8rem; border-radius: 2px; cursor: pointer; transition: filter .3s ease, box-shadow .3s ease, background-color .3s ease, border-color .3s ease; }
-button.primary, button.primary:hover { color: var(--night); background: linear-gradient(180deg, #d9b56b, var(--gold)); border: 1px solid var(--gold); box-shadow: 0 2px 14px rgba(200, 163, 90, .25); }
-@media (hover: hover) { button.primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 2px 26px rgba(200, 163, 90, .45); } }
-button.primary:active:not(:disabled) { filter: brightness(.95); }
-button.primary:disabled { opacity: .35; cursor: not-allowed; box-shadow: none; }
-button.secondary { color: var(--text); background: transparent; border: 1px solid rgba(200, 163, 90, .45); }
-@media (hover: hover) { button.secondary:hover { background: rgba(200, 163, 90, .1); } }
+.actions {
+  position: relative; /* above the soft shadow a paper slip casts, not under it */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 2rem 0 1rem;
+}
+button.primary,
+button.secondary {
+  font: 600 1rem var(--serif);
+  letter-spacing: 0.04em;
+  padding: 0.8rem 1.8rem;
+  border-radius: 2px;
+  cursor: pointer;
+  transition:
+    filter 0.3s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+button.primary,
+button.primary:hover {
+  color: var(--night);
+  background: linear-gradient(180deg, #d9b56b, var(--gold));
+  border: 1px solid var(--gold);
+  box-shadow: 0 2px 14px rgba(200, 163, 90, 0.25);
+}
+@media (hover: hover) {
+  button.primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    box-shadow: 0 2px 26px rgba(200, 163, 90, 0.45);
+  }
+}
+button.primary:active:not(:disabled) {
+  filter: brightness(0.95);
+}
+button.primary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+button.secondary {
+  color: var(--text);
+  background: transparent;
+  border: 1px solid rgba(200, 163, 90, 0.45);
+}
+@media (hover: hover) {
+  button.secondary:hover {
+    background: rgba(200, 163, 90, 0.1);
+  }
+}
 /* Title-case labels: trim the text box to cap height and baseline so the capitals sit centered
    (in Newsreader's full line box the capitals sit about a pixel high). Browsers without
    text-box keep the untrimmed look. */
-button.primary, button.secondary { text-box: trim-both cap alphabetic; }
-.link-button { font: inherit; color: var(--gold); background: none; border: 0; padding: 0; min-height: 0; border-radius: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(200, 163, 90, .5); }
-.link-button:hover { text-decoration-color: var(--gold); }
-.lead { color: var(--text-soft); max-width: 40rem; }
-.tip { max-width: 40rem; margin: 0 auto 1.5rem; padding: .8rem 1.1rem; font-size: .95rem; color: var(--text); background: rgba(200, 163, 90, .08); border-left: 2px solid var(--gold); }
-.tip-mark { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-right: .4rem; }
+button.primary,
+button.secondary {
+  text-box: trim-both cap alphabetic;
+}
+.link-button {
+  font: inherit;
+  color: var(--gold);
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  border-radius: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(200, 163, 90, 0.5);
+}
+.link-button:hover {
+  text-decoration-color: var(--gold);
+}
+.lead {
+  color: var(--text-soft);
+  max-width: 40rem;
+}
+.tip {
+  max-width: 40rem;
+  margin: 0 auto 1.5rem;
+  padding: 0.8rem 1.1rem;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: rgba(200, 163, 90, 0.08);
+  border-left: 2px solid var(--gold);
+}
+.tip-mark {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-right: 0.4rem;
+}
 /* A kanji inside a sentence must not push its line down. */
-:is(.lead, .tip, .fine) span[lang="ja"] { line-height: 0; }
+:is(.lead, .tip, .fine) span[lang='ja'] {
+  line-height: 0;
+}
 
 /* The game seed, under the results and the final record. */
-.seed-line code { margin: 0 .35rem; }
+.seed-line code {
+  margin: 0 0.35rem;
+}

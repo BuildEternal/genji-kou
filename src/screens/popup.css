@@ -1,26 +1,74 @@
 /* A reopened poem, over the dimmed page. Its paper also holds the button, so its type is a smaller
    share of the height: one size of paper for every poem, with its button always in the same place. */
 .veil {
-  position: fixed; inset: 0; background: rgba(8, 5, 4, .72); backdrop-filter: blur(3px); z-index: 10; animation: fade-in .3s ease both;
-  &.leaving { animation: fade-out .22s ease-in forwards; }
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 5, 4, 0.72);
+  backdrop-filter: blur(3px);
+  z-index: 10;
+  animation: fade-in 0.3s ease both;
+  &.leaving {
+    animation: fade-out 0.22s ease-in forwards;
+  }
 }
 .popup {
-  position: fixed; z-index: 11; left: 50%; top: 50%; translate: -50% -50%; outline: none;
-  width: min(40rem, 100% - 2rem); height: min(29rem, 100dvh - 2rem); overflow: hidden; display: flex; flex-direction: column;
-  animation: pop-in .35s cubic-bezier(.25, .7, .3, 1) both;
-  &.leaving { animation: pop-out .22s ease-in forwards; }
-
-  .slip-body { flex: 1; min-height: 0; --by-height: 4.5cqb; }
-  @container (min-aspect-ratio: 5 / 4) {
-    .slip-body { --by-height: 5.9cqb; }
+  position: fixed;
+  z-index: 11;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  outline: none;
+  width: min(40rem, 100% - 2rem);
+  height: min(29rem, 100dvh - 2rem);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: pop-in 0.35s cubic-bezier(0.25, 0.7, 0.3, 1) both;
+  &.leaving {
+    animation: pop-out 0.22s ease-in forwards;
   }
-  .actions { flex: none; margin: 0 0 1.5rem; }
-  .secondary { color: var(--ink); border-color: var(--gold-soft); }
+
+  .slip-body {
+    flex: 1;
+    min-height: 0;
+    --by-height: 4.5cqb;
+  }
+  @container (min-aspect-ratio: 5 / 4) {
+    .slip-body {
+      --by-height: 5.9cqb;
+    }
+  }
+  .actions {
+    flex: none;
+    margin: 0 0 1.5rem;
+  }
+  .secondary {
+    color: var(--ink);
+    border-color: var(--gold-soft);
+  }
 }
 
-@keyframes pop-in { from { opacity: 0; transform: scale(.97); } }
-@keyframes pop-out { to { opacity: 0; transform: scale(.98); } }
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  @keyframes pop-in { from { opacity: 0; } }
-  @keyframes pop-out { to { opacity: 0; } }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-out {
+    to {
+      opacity: 0;
+    }
+  }
 }

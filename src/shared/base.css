@@ -1,24 +1,81 @@
 /* The ground everything stands on: fonts, colors, plain elements and the window itself.
    The fonts are bundled under the SIL Open Font License (src/assets/fonts, ASSETS.md). */
-@font-face { font-family: 'Noto Serif JP'; font-weight: 500; font-display: swap; src: url('../assets/fonts/noto-serif-jp-500.woff2') format('woff2'); }
-@font-face { font-family: 'Noto Serif JP'; font-weight: 700; font-display: swap; src: url('../assets/fonts/noto-serif-jp-700.woff2') format('woff2'); }
-@font-face { font-family: 'Newsreader'; font-weight: 400 700; font-display: swap; src: url('../assets/fonts/newsreader.woff2') format('woff2'); }
-@font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 400 500; font-display: swap; src: url('../assets/fonts/newsreader-italic.woff2') format('woff2'); }
+@font-face {
+  font-family: 'Noto Serif JP';
+  font-weight: 500;
+  font-display: swap;
+  src: url('../assets/fonts/noto-serif-jp-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Serif JP';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/noto-serif-jp-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('../assets/fonts/newsreader-italic.woff2') format('woff2');
+}
 
-:root { font-synthesis: none; }
-* { box-sizing: border-box; }
-button, input { font: inherit; }
-a { text-underline-offset: 4px; }
-html { touch-action: manipulation; } /* quick taps never zoom, wherever they land; pinching still does */
-button, label { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-button { border: 1px solid transparent; border-radius: 4px; padding: .8rem 1.4rem; font-weight: 600; min-height: 48px; }
-fieldset { min-width: 0; }
-details { overflow-wrap: anywhere; }
+:root {
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+button,
+input {
+  font: inherit;
+}
+a {
+  text-underline-offset: 4px;
+}
+html {
+  touch-action: manipulation;
+} /* quick taps never zoom, wherever they land; pinching still does */
+button,
+label {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0.8rem 1.4rem;
+  font-weight: 600;
+  min-height: 48px;
+}
+fieldset {
+  min-width: 0;
+}
+details {
+  overflow-wrap: anywhere;
+}
 
 /* Dark all the way out, so overscroll and rubber-band stretch show night, not white. */
-html { background: #120d0b; scrollbar-gutter: stable; } /* a scrollbar coming or going does not push the top bar sideways */
-html, body { margin: 0; overflow-x: clip; }
-html { color-scheme: dark; }
+html {
+  background: #120d0b;
+  scrollbar-gutter: stable;
+} /* a scrollbar coming or going does not push the top bar sideways */
+html,
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+html {
+  color-scheme: dark;
+}
 :root {
   --night: #120d0b;
   --lacquer: #1d1512;
@@ -34,7 +91,11 @@ html { color-scheme: dark; }
   --text-soft: #b5a690;
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --mincho: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-  --ai: #2b4a7e; --beni: #c0392b; --kuchinashi: #e1a93a; --matsuba: #3e6b3f; --fuji: #8a6aa8;
+  --ai: #2b4a7e;
+  --beni: #c0392b;
+  --kuchinashi: #e1a93a;
+  --matsuba: #3e6b3f;
+  --fuji: #8a6aa8;
 }
 #app {
   --bar: 3.75rem; /* the top bar */
@@ -47,8 +108,16 @@ html { color-scheme: dark; }
   color: var(--text);
   font: 400 1.125rem/1.6 var(--serif);
 }
-@media (width < 40rem) { #app { --title: 1.75rem; } }
-@media (width >= 40rem) and (height < 38rem) { #app { --title: 1.5rem; } }
+@media (width < 40rem) {
+  #app {
+    --title: 1.75rem;
+  }
+}
+@media (width >= 40rem) and (height < 38rem) {
+  #app {
+    --title: 1.5rem;
+  }
+}
 /* The glow belongs to the window, not the page, so it stays the same from one screen to the next. */
 body::before {
   content: '';
@@ -56,27 +125,79 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(200, 163, 90, .10), transparent 70%),
-    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(184, 56, 42, .08), transparent 70%),
-    var(--night);
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(200, 163, 90, 0.1), transparent 70%),
+    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(184, 56, 42, 0.08), transparent 70%), var(--night);
 }
-[lang="ja"] { font-family: var(--mincho); }
-a { color: var(--gold); }
-h1, h2 { font-family: var(--serif); font-weight: 400; letter-spacing: .01em; line-height: 1.16; }
-h2 { line-height: 1.3; }
-em { font-style: italic; color: var(--gold); }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.fine { font-size: .875rem; color: var(--text-soft); }
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-h1:focus { outline: none; } /* focused by script for screen readers; it is not a control */
+[lang='ja'] {
+  font-family: var(--mincho);
+}
+a {
+  color: var(--gold);
+}
+h1,
+h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.16;
+}
+h2 {
+  line-height: 1.3;
+}
+em {
+  font-style: italic;
+  color: var(--gold);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.fine {
+  font-size: 0.875rem;
+  color: var(--text-soft);
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+h1:focus {
+  outline: none;
+} /* focused by script for screen readers; it is not a control */
 /* A line may break between these pieces but never inside one (see keep in text.ts). */
-.keep { display: inline-block; }
+.keep {
+  display: inline-block;
+}
 
 /* Movements that more than one screen uses. With reduced motion, things still fade in and out, but
    nothing slides, grows, spins or draws itself; each file ends with its own part of that. */
-@keyframes fade-in { from { opacity: 0; } }
-@keyframes fade-out { to { opacity: 0; } }
-@keyframes fade-up { from { opacity: 0; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  @keyframes fade-up { from { opacity: 0; } }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+    }
+  }
 }

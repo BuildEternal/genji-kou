@@ -1,20 +1,82 @@
 /* Start Game: the presets in a column; pick one, then Begin or Customize. */
 .screen-start {
-  .modes { border: 0; padding: 0; margin: 0; display: grid; grid-auto-rows: 1fr; gap: .75rem; width: min(30rem, 100%); } /* always the same height as each other */
-  .actions { width: min(30rem, 100%); flex-wrap: nowrap; }
-  .actions button { min-width: 0; flex: 1 1 0; padding-inline: .5rem; } /* together exactly as wide as the modes */
-  .mode { position: relative; display: grid; align-content: start; gap: .2rem; padding: 1rem 1.25rem; text-align: left; border: 1px solid rgba(200, 163, 90, .25); border-radius: 2px; cursor: pointer; transition: border-color .2s, background .2s; }
-  .mode input { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
-  .mode strong { font-size: 1.15rem; font-weight: 600; }
-  .mode span { font-size: .9rem; color: var(--text-soft); line-height: 1.5; text-wrap: pretty; }
-  .mode.chosen, .mode:has(input:checked) { border-color: var(--gold); background: rgba(200, 163, 90, .1); }
-  .mode:has(input:focus-visible) { outline: 2px solid var(--gold); outline-offset: -4px; }
-  .mode span[lang="ja"] { line-height: 0; } /* a kanji inside a sentence must not push its line down */
+  .modes {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
+    width: min(30rem, 100%);
+  } /* always the same height as each other */
+  .actions {
+    width: min(30rem, 100%);
+    flex-wrap: nowrap;
+  }
+  .actions button {
+    min-width: 0;
+    flex: 1 1 0;
+    padding-inline: 0.5rem;
+  } /* together exactly as wide as the modes */
+  .mode {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    border: 1px solid rgba(200, 163, 90, 0.25);
+    border-radius: 2px;
+    cursor: pointer;
+    transition:
+      border-color 0.2s,
+      background 0.2s;
+  }
+  .mode input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mode strong {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+  .mode span {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .mode.chosen,
+  .mode:has(input:checked) {
+    border-color: var(--gold);
+    background: rgba(200, 163, 90, 0.1);
+  }
+  .mode:has(input:focus-visible) {
+    outline: 2px solid var(--gold);
+    outline-offset: -4px;
+  }
+  .mode span[lang='ja'] {
+    line-height: 0;
+  } /* a kanji inside a sentence must not push its line down */
 
   /* A low window, such as a phone on its side: use the width. */
   @media (width >= 40rem) and (height < 38rem) {
-    .modes { grid-template-columns: 1fr 1fr; width: 100%; }
-    .mode { padding-inline: 1rem; }
-    .actions { width: 100%; }
+    .modes {
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+    }
+    .mode {
+      padding-inline: 1rem;
+    }
+    .actions {
+      width: 100%;
+    }
   }
 }
