@@ -45,6 +45,8 @@ const icon = (paths: string, size = 16) => `<svg viewBox="0 0 16 16" width="${si
 const MINUS_ICON = icon('<path d="M3.5 8h9"/>');
 const PLUS_ICON = icon('<path d="M3.5 8h9M8 3.5v9"/>');
 const CHEVRON_ICON = icon('<path d="M4 6.25 8 10l4-3.75"/>');
+// "book-open" from Lucide (ISC License; see ASSETS.md), drawn with a thinner line.
+const BOOK_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>`;
 const HELP_ICON = icon('<path d="M5.8 6.1a2.2 2.2 0 1 1 3.3 1.9c-.75.43-1.1.8-1.1 1.55"/><path d="M8 11.9v.01" stroke-width="1.9"/>');
 // Code-drawn speaker; the waves hide and a cross shows when sound is off (CSS, by aria-pressed).
 const SOUND_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke-width="1.2"/><path class="wave" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="wave" d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>`;
@@ -68,7 +70,7 @@ const CREDITS = `<p class="credits-lead">A research prototype, made for a class 
 <li><span class="credit-what">Japanese</span><span><a href="https://github.com/notofonts/noto-cjk" target="_blank" rel="noopener noreferrer">Noto Serif JP</a> by Google, SIL Open Font License 1.1</span></li>
 </ul>
 <h2>Artwork</h2>
-<p>The Genji-kō patterns, smoke and seals are drawn in code.</p>`;
+<p>The Genji-kō patterns, smoke and seals are drawn in code. The book icon is from <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a>, ISC License.</p>`;
 
 /** The five dye colors of the answer buttons, with a numeral mark so color is never the only cue. */
 export const DYES = [
@@ -171,7 +173,6 @@ export function mountGame(root: HTMLElement, db: Database) {
   let position = 0;
   let colors: (number | null)[] = Array(5).fill(null);
   let history: RoundRecord[] = [];
-  let readingHeight = 0; // reserved height of the reading slip for this round (0 = not measured yet)
   let popup: number | null = null; // the poem open in the reread popup
 
   const assignments = () => colors.map(c => (c === null ? '' : String.fromCharCode(65 + c)));
@@ -276,11 +277,10 @@ export function mountGame(root: HTMLElement, db: Database) {
     old.before(main); // first, so that looking up an id finds the new screen
     if (spot) {
       old.removeAttribute('id');
-      old.style.cssText = `position: absolute; margin: 0; left: ${spot.left}px; top: ${spot.top}px; width: ${spot.width}px;`;
+      old.style.cssText = `position: absolute; margin: 0; left: ${spot.left}px; top: ${spot.top}px; width: ${spot.width}px; height: ${spot.height}px;`;
       handOver(old, main.firstElementChild as HTMLElement);
     } else old.remove();
     bind();
-    if (phase === 'reading' && !readingHeight) measureReading();
     if (focus) root.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
   }
 
@@ -349,7 +349,7 @@ export function mountGame(root: HTMLElement, db: Database) {
     if (phase === 'reading') return `
       <section class="reading">
         <h1 class="sr-only" tabindex="-1">Poem ${position + 1} of 5</h1>
-        <div class="reading-body"${readingHeight ? ` style="min-height:${readingHeight}px"` : ''}>${readingSlip(position, true)}</div>
+        <div class="reading-body">${readingTips()}<article class="slip unfold"><p class="slip-no">${position + 1}</p>${slip(cards[position].poem)}</article></div>
         ${tray()}
         <div class="actions"><button id="next" class="primary" type="button">${position === 4 ? 'Group Poems' : 'Next Poem'}</button></div>
       </section>`;
@@ -360,13 +360,13 @@ export function mountGame(root: HTMLElement, db: Database) {
       const pattern = complete() ? patternFor(assignments()) : null;
       return `
       <section class="grouping">
-        <h1 tabindex="-1">Which poems <em>belong together?</em></h1>
-        ${tip('Poems 1 and 5 both speak of the evening-face flower; poems 2 and 4 both speak of snow on the pine. Poem 3, the little cat, matches nothing. Give 1 and 5 one color, 2 and 4 another, and 3 a third: the pattern 真木柱, Makibashira.')}
-        <p class="lead">Tap a poem's circle to give it a color; tap again for the next color. Poems of one color are one group. Right-click or long-press to step back.</p>
+        <h1 tabindex="-1">Group the Poems</h1>
+        ${tip('Poems 1 and 5 share the evening-face flower, and poems 2 and 4 share snow on the pine. Poem 3 matches nothing. Give each group its own color.')}
+        <p class="lead"><span class="goal">Give poems that belong together the same color.</span> <span class="by-mouse">Click a circle for the next color, or right-click to go back.</span><span class="by-touch">Tap a circle for the next color, or hold it to go back.</span>${settings.reread ? ` <span class="how-reread"><span class="by-mouse">Click</span><span class="by-touch">Tap</span> ${BOOK_ICON}<span class="sr-only">the book</span> to reread a poem.</span>` : ''}</p>
         <div class="answer-board">
           <div class="live-pattern" aria-live="polite">${patternSvg(groups, pattern ? `${pattern.ja} ${pattern.romaji}` : 'Your pattern so far', { wide: true, faint: empty })}<p class="live-name">${pattern ? patternName(pattern) : `<span class="pgloss">${empty.length === 5 ? 'Color all 5 poems.' : `Color ${empty.length} more poem${empty.length === 1 ? '' : 's'}.`}</span>`}</p></div>
           <div class="dye-row">${RIGHT_TO_LEFT.map(i => dyeButton(i)).join('')}</div>
-          ${settings.reread ? `<div class="reread-row">${RIGHT_TO_LEFT.map(i => `<button type="button" class="reread" data-poem="${i}">Reread ${i + 1}</button>`).join('')}</div>` : ''}
+          ${settings.reread ? `<div class="reread-row">${RIGHT_TO_LEFT.map(i => `<button type="button" class="reread" data-poem="${i}" aria-label="Reread Poem ${i + 1}" title="Reread Poem ${i + 1}">${BOOK_ICON}</button>`).join('')}</div>` : ''}
         </div>
         <div class="actions"><button id="submit-answer" class="primary" type="button" ${complete() ? '' : 'disabled'}>Submit</button></div>
       </section>`;
@@ -457,28 +457,17 @@ export function mountGame(root: HTMLElement, db: Database) {
     return `<div class="dye-slot"><button type="button" class="dye${dye ? ` dye-${dye.id}` : ' empty'}" data-poem="${i}" aria-label="${label}" title="${label}">${dye ? `<span lang="ja">${dye.mark}</span>` : ''}</button><span class="dye-no">${i + 1}</span></div>`;
   }
 
-  // The tip and slip for one reading position. All five are measured off-screen at the start of
-  // a round so the space below can be reserved for the tallest, keeping the controls still.
-  function readingSlip(i: number, animate: boolean) {
-    const tipText = i === 0 ? `Read the poem and notice its wording and imagery. ${settings.reread ? 'In this game you can reopen it while grouping.' : 'Once you continue, you will not see it again until the answer.'}` : i === 4 ? `Last poem. Next you color all five${settings.reread ? '' : ' from memory'}.` : 'Does this poem echo the wording or imagery of one you have read? Some poems match nothing.';
-    return `${tip(tipText)}<article class="slip${animate ? ' unfold' : ''}"><p class="slip-no">${i + 1}</p>${slip(cards[i].poem)}</article>`;
-  }
-
-  function measureReading() {
-    const body = root.querySelector<HTMLElement>('.reading-body');
-    if (phase !== 'reading' || !body) return;
-    const probe = document.createElement('div');
-    probe.className = 'reading-body reading-probe';
-    probe.setAttribute('aria-hidden', 'true');
-    body.parentElement!.append(probe);
-    let tallest = 0;
-    for (let i = 0; i < cards.length; i++) {
-      probe.innerHTML = readingSlip(i, false);
-      tallest = Math.max(tallest, probe.getBoundingClientRect().height);
-    }
-    probe.remove();
-    readingHeight = Math.ceil(tallest);
-    if (readingHeight) body.style.minHeight = `${readingHeight}px`;
+  // The practice round's tip for the current poem. All of them are laid out in one place and only the
+  // current one shows, so the space is always the longest one's and the paper below keeps its size.
+  function readingTips() {
+    if (!tutorial) return '';
+    const tips = [
+      `Read the poem and notice its wording and imagery. ${settings.reread ? 'In this game you can reopen it while grouping.' : 'Once you continue, you will not see it again until the answer.'}`,
+      'Does this poem echo the wording or imagery of one you have read? Some poems match nothing.',
+      `Last poem. Next you color all five${settings.reread ? '' : ' from memory'}.`,
+    ];
+    const current = position === 0 ? 0 : position === 4 ? 2 : 1;
+    return `<div class="tips">${tips.map((text, i) => `<div${i === current ? '' : ' class="unseen" aria-hidden="true"'}>${tip(text)}</div>`).join('')}</div>`;
   }
 
   // Popups are laid over the page as extra elements; the page underneath is left untouched,
@@ -604,7 +593,6 @@ export function mountGame(root: HTMLElement, db: Database) {
     cards = tutorial ? tutorialCards(db) : generateGameRound(db, seed, round);
     colors = Array(5).fill(null);
     position = 0;
-    readingHeight = 0;
     play('begin');
     go('reading', true);
   }
@@ -851,7 +839,5 @@ export function mountGame(root: HTMLElement, db: Database) {
   stopDoubleTapZoom(root);
   root.addEventListener('pointerdown', warmUpSound, { once: true });
   root.addEventListener('keydown', warmUpSound, { once: true });
-  window.addEventListener('resize', () => { readingHeight = 0; measureReading(); });
-  void document.fonts?.ready.then(() => { readingHeight = 0; measureReading(); });
   render(false);
 }
