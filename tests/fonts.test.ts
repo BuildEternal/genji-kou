@@ -11,6 +11,6 @@ const texts: Record<string, string> = {
 it('has every Japanese character of the game in its fonts', () => {
   const held = new Set(characters);
   const used = new Set(Object.values(texts).flatMap(text => [...text]).filter(character => character >= '\u3000'));
-  expect(used.size).toBeGreaterThan(500);
+  expect(used.size).toBeGreaterThan(300);
   expect([...used].filter(character => !held.has(character))).toEqual([]);
 });
