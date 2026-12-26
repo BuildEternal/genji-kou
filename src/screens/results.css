@@ -7,16 +7,19 @@
     font-size: var(--size-title);
     margin: 0 0 1rem;
   }
+
   .compare {
     display: flex;
     justify-content: center;
     gap: 3rem;
     margin: 1.5rem 0;
   }
+
   .compare figure {
     margin: 0;
     width: 14rem;
   }
+
   .compare figcaption {
     font-size: var(--size-label);
     letter-spacing: 0.2em;
@@ -24,6 +27,7 @@
     color: var(--text-soft);
     margin-bottom: 0.5rem;
   }
+
   .compare .genjikou {
     display: block;
     width: 8.5rem;
@@ -31,25 +35,31 @@
     margin: 0 auto;
     color: var(--text-soft);
   }
+
   .compare .draw {
     color: var(--gold);
   }
+
   &.exact .compare .genjikou {
     color: var(--gold);
   }
+
   .compare p {
     display: grid;
     gap: 0.1rem;
     margin: 0.4rem 0 0;
   }
+
   .genjikou.draw .stroke {
     stroke-dasharray: 100;
     stroke-dashoffset: 100;
     animation: draw 1.1s ease forwards;
   }
+
   .genjikou.draw .bar {
     animation-delay: 0.6s;
   }
+
   .seal.stamp {
     width: 5.5rem;
     height: 5.5rem;
@@ -57,42 +67,52 @@
     margin: 0 auto 0.5rem;
     animation: stamp 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both 0.15s;
   }
+
   .pairs {
     color: var(--text-soft);
     max-width: 40rem;
     margin: 1rem auto 2rem;
   }
+
   .pairs p {
     margin: 0;
   }
+
   .pairs p + p {
     margin-top: 0.5rem;
   }
+
   .round-points {
     margin-top: 0.4rem;
     font-size: var(--size-large);
     color: var(--gold);
   }
+
   .groups {
     display: grid;
     gap: 1.5rem;
     text-align: left;
   }
+
   .group-card {
     padding: 1.5rem;
     background: color-mix(in srgb, var(--lacquer-2) 60%, transparent);
     border: 1px solid var(--gold-line);
     animation: fade-up 0.5s ease both;
   }
+
   .group-card:nth-child(2) {
     animation-delay: 0.12s;
   }
+
   .group-card:nth-child(3) {
     animation-delay: 0.24s;
   }
+
   .group-card:nth-child(n + 4) {
     animation-delay: 0.36s;
   }
+
   .eyebrow {
     margin: 0;
     font-size: var(--size-label);
@@ -101,17 +121,21 @@
     text-transform: uppercase;
     color: var(--gold);
   }
+
   .group-card h2 {
     margin: 0.3rem 0;
     font-size: var(--size-heading);
   }
+
   .context {
     color: var(--text-soft);
     margin: 0.25rem 0 0.75rem;
   }
+
   .hook-line {
     margin: 0 0 0.25rem;
   }
+
   .hook-label {
     margin: 0 0 0.2rem;
     font-size: var(--size-label);
@@ -119,22 +143,27 @@
     text-transform: uppercase;
     color: var(--text-soft);
   }
+
   /* One line per group: each word in Japanese with its English beside it, kept whole when the line wraps. */
   .hooks {
     margin: 0;
     line-height: 1.7;
   }
+
   .hook {
     font-size: var(--size-large);
     color: var(--gold);
   }
+
   .hook-en {
     font-style: italic;
     color: var(--text-soft);
   }
+
   .hooks .sep {
     color: var(--text-soft);
   }
+
   /* Two papers to a row, each with the Japanese above the English. */
   .revealed {
     display: grid;
@@ -142,48 +171,59 @@
     gap: 1rem;
     margin-top: 1rem;
   }
+
   .slip {
     box-shadow: var(--low-paper-shadow); /* not dark enough to reach the paper beside it */
   }
+
   .slip-body {
     flex-direction: column-reverse;
     align-items: center;
     gap: 1rem;
   }
+
   .slip .en {
     align-self: stretch;
   }
+
   .slip blockquote {
     margin: 0.5rem 0 0.75rem;
     font-size: var(--size-large);
     line-height: 1.5;
   }
+
   .slip .ja {
     font-size: var(--size-normal);
     line-height: 2;
   }
+
   /* A paper left over has a row to itself, with the English beside the Japanese. */
   @media (width >= 40rem) {
     .slip:last-child:nth-child(odd) {
       grid-column: 1 / -1;
+
       .slip-body {
         flex-direction: row;
         gap: 2rem;
       }
+
       .en {
         flex: 1;
       }
     }
   }
+
   /* Hook words inside the revealed poems: a soft gold underlay, like a brush mark, not a highlighter. */
   .revealed mark {
     color: inherit;
     background: linear-gradient(transparent 58%, var(--gold-line) 58%);
     border-radius: 1px;
   }
+
   .revealed .ja mark {
     background: linear-gradient(90deg, transparent 58%, var(--gold-line) 58%);
   }
+
   .gloss-note {
     font-size: var(--size-small);
     color: var(--ink-soft);
@@ -191,11 +231,13 @@
     padding-top: 0.6rem;
     border-top: 1px dotted var(--paper-line);
   }
+
   .attribution {
     font-size: var(--size-small);
     color: var(--ink-soft);
     margin: 0.75rem 0 0;
   }
+
   .attribution a {
     color: var(--paper-link);
   }
@@ -204,14 +246,17 @@
     .revealed {
       grid-template-columns: 1fr;
     }
+
     .compare {
       flex-direction: column;
       align-items: center;
       gap: 1.5rem;
     }
+
     .compare figure {
       width: 16rem;
     }
+
     .slip {
       padding: 1.5rem;
     }
@@ -222,6 +267,7 @@
       transform: rotate(-4deg);
       animation: fade-in 0.35s ease 0.1s both;
     }
+
     .genjikou.draw .stroke {
       stroke-dasharray: none;
       stroke-dashoffset: 0;
@@ -235,11 +281,13 @@
     stroke-dashoffset: 0;
   }
 }
+
 @keyframes stamp {
   from {
     opacity: 0;
     transform: scale(2.4) rotate(-14deg);
   }
+
   to {
     opacity: 1;
     transform: scale(1) rotate(-4deg);

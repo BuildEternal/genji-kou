@@ -6,11 +6,13 @@
   padding: 3rem 0;
   outline: none;
 }
+
 @media (width < 40rem) {
   .stage {
     padding-top: 1.5rem;
   }
 }
+
 /* The menus and the playing screens are exactly as tall as the window. */
 #app:has(.one-window:not(.leaving)) {
   height: 100dvh;
@@ -22,9 +24,11 @@
 .stage:not(.stage-intro) > .after-old {
   animation: fade-in 0.35s ease 0.1s both;
 }
+
 .no-clicks {
   pointer-events: none;
 }
+
 .stage.leaving {
   flex: none;
   min-height: 0;

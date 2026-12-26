@@ -9,6 +9,7 @@
     inset 0 0 0 1px var(--paper-line);
   padding: 2rem;
 }
+
 .slip::before {
   content: '';
   position: absolute;
@@ -16,6 +17,7 @@
   border: 1px solid var(--paper-line);
   pointer-events: none;
 }
+
 .slip-no {
   position: absolute;
   top: 0.9rem;
@@ -24,18 +26,22 @@
   font: italic var(--size-normal) var(--serif);
   color: var(--gold-soft);
 }
+
 .slip-body {
   display: flex;
 }
+
 .slip .ja {
   margin: 0;
   writing-mode: vertical-rl;
   letter-spacing: 0.12em;
   color: var(--ink-soft);
 }
+
 .slip .ja span {
   display: block;
 }
+
 .slip .ja span + span {
   margin-block-start: 0.35em;
 }
@@ -48,49 +54,66 @@
   padding: 0;
   width: min(40rem, 100%);
 }
+
 /* The poem sits in the middle. Taller paper has the Japanese above the English. If the window is too
    small for a long poem, it scrolls inside. */
 .sized-poem .slip-body {
+  /* The largest type with which the longest poem still fits both the paper's width and its height. */
+  --fits-width: 5.7cqi;
+  --fits-height: 5.3cqb;
+  --largest: 1.5rem;
+
+  font-size: clamp(1rem, min(var(--fits-width), var(--fits-height)), var(--largest));
   flex-direction: column;
   align-items: safe center;
   justify-content: safe center;
   gap: 1.1em;
   padding: 1.4em 1.5em;
-  font-size: clamp(1rem, min(5.7cqi, var(--by-height, 5.3cqb)), 1.5rem);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--gold-soft) transparent;
 }
+
 .sized-poem .en {
   flex: none;
   order: 1;
   align-self: stretch;
 }
+
 .sized-poem blockquote {
   margin: 0;
   line-height: 1.45;
 }
+
 .sized-poem .ja {
   flex: none;
   font-size: 0.95em;
   line-height: 1.9;
 }
+
+/* Wider paper has them side by side. */
 @container (min-aspect-ratio: 5 / 4) {
   .sized-poem .slip-body {
+    --fits-width: 4.4cqi;
+    --fits-height: 7.2cqb;
+    --largest: 1.75rem;
+
     flex-direction: row;
     gap: 1.2em;
     padding: min(1.1em, 5cqb) 1.5em;
-    font-size: clamp(1rem, min(4.4cqi, var(--by-height, 7.2cqb)), 1.75rem);
   }
+
   .sized-poem .en {
     flex: 1;
     order: 0;
     align-self: center;
   }
+
   .sized-poem .ja {
     font-size: 0.78em;
   }
 }
+
 .sized-poem .slip-no {
   left: 0.85rem;
 }

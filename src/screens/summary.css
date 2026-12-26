@@ -11,6 +11,7 @@
     box-shadow: 0 18px 50px var(--shadow);
     position: relative;
   }
+
   .record::before {
     content: '';
     position: absolute;
@@ -18,12 +19,14 @@
     border: 1px solid var(--paper-line);
     pointer-events: none;
   }
+
   .record-head {
     margin: 0;
     font-size: var(--size-large);
     letter-spacing: 0.5em;
     color: var(--ink-soft);
   }
+
   .record-en {
     display: block;
     margin-top: 0.2rem;
@@ -31,24 +34,29 @@
     letter-spacing: 0.2em;
     text-transform: uppercase;
   }
+
   .record h1 {
     font-size: var(--size-display);
     margin: 0.5rem 0;
     color: var(--ink);
   }
+
   .record em {
     color: var(--gold-soft);
   }
+
   .record .lead {
     color: var(--ink-soft);
     margin: 0 auto 1.5rem;
   }
+
   .record-rounds {
     list-style: none;
     padding: 0;
     margin: 0;
     text-align: left;
   }
+
   .record-rounds li {
     display: flex;
     align-items: center;
@@ -57,39 +65,49 @@
     border-top: 1px solid var(--paper-line);
     animation: fade-up 0.4s ease both;
   }
+
   .record-rounds li:nth-child(2) {
     animation-delay: 0.1s;
   }
+
   .record-rounds li:nth-child(3) {
     animation-delay: 0.2s;
   }
+
   .record-rounds li:nth-child(4) {
     animation-delay: 0.3s;
   }
+
   .record-rounds li:nth-child(5) {
     animation-delay: 0.4s;
   }
+
   .record-rounds .genjikou {
     width: 2.6rem;
     height: 2.6rem;
     color: var(--ink);
     flex: none;
   }
+
   .rno {
     font-style: italic;
     color: var(--gold-soft);
     width: 1rem;
   }
+
   .rname {
     display: grid;
   }
+
   .record .pname {
     color: var(--ink);
     font-size: var(--size-large);
   }
+
   .record .pgloss {
     color: var(--ink-soft);
   }
+
   .record-rounds .mark {
     margin-left: auto;
     display: flex;
@@ -98,9 +116,11 @@
     color: var(--ink-soft);
     white-space: nowrap;
   }
+
   .record-rounds .pts {
     font-size: var(--size-normal);
   }
+
   .record-rounds li:nth-child(n + 6) {
     animation-delay: 0.5s;
   }

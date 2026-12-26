@@ -5,12 +5,15 @@
   .custom-form {
     --control: 11rem;
     --edge: 1px solid var(--gold-soft);
+
     width: min(30rem, 100%);
     padding: 1.1rem 1.25rem;
   }
+
   .menu-scroll {
     padding: 0 1rem;
   }
+
   .row {
     position: relative;
     display: grid;
@@ -21,9 +24,11 @@
     height: 3.125rem;
     color: var(--ink);
   }
+
   .row + .row {
     border-top: 1px solid var(--paper-line);
   }
+
   .field {
     display: flex;
     align-items: center;
@@ -31,22 +36,26 @@
     font-size: var(--size-normal);
     white-space: nowrap;
   }
+
   /* Center text on its capitals, as on the buttons. */
   .label {
     display: block;
     line-height: 1;
     text-box: trim-both cap alphabetic;
   }
+
   @supports not (text-box: trim-both cap alphabetic) {
     .label {
       translate: 0 0.06em;
     }
   }
+
   .control {
     grid-column: 3;
     width: 100%;
     height: 2.5rem;
   }
+
   svg {
     display: block;
     flex: none;
@@ -59,6 +68,7 @@
     border-radius: 2px;
     overflow: hidden;
   }
+
   .stepper button {
     display: grid;
     place-items: center;
@@ -74,10 +84,12 @@
       background 0.2s,
       color 0.2s;
   }
+
   .stepper button:disabled {
     color: color-mix(in srgb, var(--ink-soft) 40%, transparent);
     cursor: default;
   }
+
   .stepper output {
     flex: 1;
     align-self: center;
@@ -85,12 +97,14 @@
     font: 600 var(--size-large)/1 var(--serif);
     font-variant-numeric: lining-nums tabular-nums;
   }
+
   .segmented label {
     position: relative;
     flex: 1 1 0;
     display: flex;
     cursor: pointer;
   }
+
   .segmented input {
     position: absolute;
     opacity: 0;
@@ -99,6 +113,7 @@
     margin: 0;
     padding: 0;
   }
+
   .segmented .option {
     flex: 1;
     display: grid;
@@ -111,14 +126,17 @@
       background 0.2s,
       color 0.2s;
   }
+
   .segmented input:checked + .option {
     color: var(--paper);
     background: var(--ink);
   }
+
   .segmented input:focus-visible + .option {
     outline: 2px solid var(--gold);
     outline-offset: -4px;
   }
+
   .segmented [lang='ja'] {
     font-size: 0.9em;
     line-height: 0;
@@ -127,6 +145,7 @@
   .dropdown {
     position: relative;
   }
+
   .dropdown button {
     display: flex;
     align-items: center;
@@ -143,15 +162,18 @@
     cursor: pointer;
     transition: background 0.2s;
   }
+
   .dropdown button svg {
     position: absolute;
     right: 0.7rem;
     color: var(--ink-soft);
     transition: rotate 0.2s;
   }
+
   .dropdown button[aria-expanded='true'] svg {
     rotate: 180deg;
   }
+
   .dropdown-list {
     position: absolute;
     z-index: 4;
@@ -169,12 +191,14 @@
       translate 0.16s,
       visibility 0s 0.16s;
   }
+
   .dropdown button[aria-expanded='true'] + .dropdown-list {
     opacity: 1;
     visibility: visible;
     translate: 0 0;
     transition-delay: 0s;
   }
+
   .dropdown .option {
     display: grid;
     place-items: center;
@@ -184,13 +208,16 @@
     cursor: pointer;
     transition: background 0.15s;
   }
+
   .dropdown .option.active {
     background: var(--paper-wash);
   }
+
   .dropdown .option[aria-selected='true'] {
     color: var(--paper);
     background: var(--ink);
   }
+
   .dropdown .option[aria-selected='true'].active {
     background: color-mix(in srgb, var(--ink) 88%, var(--paper));
   }
@@ -209,12 +236,14 @@
       border-color 0.2s,
       box-shadow 0.2s;
   }
+
   #seed::placeholder {
     color: var(--ink-soft);
     font-style: italic;
     letter-spacing: 0;
     opacity: 1;
   }
+
   #seed:focus {
     border-color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--ink);
@@ -241,11 +270,13 @@
       color 0.2s,
       background 0.2s;
   }
+
   .reset:disabled {
     opacity: 0;
     visibility: hidden;
     transition-delay: 0s, 0.2s, 0s, 0s;
   }
+
   /* A finger-sized target. */
   .reset::after {
     content: '';
@@ -257,6 +288,7 @@
   .help {
     display: grid;
   }
+
   .help-button {
     position: relative;
     display: grid;
@@ -272,19 +304,23 @@
     cursor: pointer;
     transition: background 0.2s;
   }
+
   .help-button svg {
     width: 0.8rem;
     height: 0.8rem;
   }
+
   /* A finger-sized target. */
   .help-button::after {
     content: '';
     position: absolute;
     inset: -0.8rem -0.6rem;
   }
+
   .help-button[aria-expanded='true'] {
     background: var(--ink);
   }
+
   .help-tip {
     position: absolute;
     z-index: 3;
@@ -308,10 +344,12 @@
       opacity 0.16s,
       visibility 0s 0.16s;
   }
+
   .row:nth-last-child(-n + 2) .help-tip {
     top: auto;
     bottom: calc(100% - 0.3rem);
   }
+
   .help-button[aria-expanded='true'] + .help-tip {
     opacity: 1;
     visibility: visible;
@@ -323,21 +361,26 @@
     .help-button:hover {
       background: var(--ink);
     }
+
     .help-button:hover + .help-tip {
       opacity: 1;
       visibility: visible;
       transition-delay: 0s;
     }
+
     .stepper button:hover:enabled {
       background: var(--paper-line);
     }
+
     .segmented input:not(:checked) + .option:hover {
       background: var(--paper-wash);
       color: var(--ink);
     }
+
     .dropdown button:hover {
       background: var(--paper-wash);
     }
+
     .reset:hover {
       color: var(--ink);
       background: var(--paper-wash);
@@ -348,24 +391,31 @@
     .actions {
       width: min(30rem, 100%);
     }
+
     .custom-form {
       --control: 7.5rem;
+
       padding: 0.85rem 0.75rem;
     }
+
     .menu-scroll {
       padding: 0 0.4rem;
     }
+
     .field {
       font-size: var(--size-normal);
       gap: 0.35rem;
     }
+
     .row {
       gap: 0.15rem;
       grid-template-columns: 1fr 1.75rem var(--control);
     }
+
     .reset {
       width: 1.75rem;
     }
+
     .segmented .option {
       padding: 0;
       font-size: var(--size-normal);
@@ -379,6 +429,7 @@
         opacity 0.16s,
         visibility 0s 0.16s;
     }
+
     .dropdown button svg {
       transition: none;
     }

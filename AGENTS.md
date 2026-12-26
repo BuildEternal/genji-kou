@@ -70,8 +70,8 @@
   make resizing smoother: a clean switch from one layout to the next is right. Only a poem's
   paper and the board follow the window, and a poem's type follows its paper.
 - Colors and text sizes have names, listed at the top of `src/shared/base.css`; use those, and
-  add one only when none fits. Write one setting per line. `tests/styles.test.ts` checks these
-  rules, unused classes, misspelled names, and settings made twice for the same selector.
+  add one only when none fits. `npm run lint` (Stylelint, `stylelint.config.js`) checks this, the
+  window sizes, misspelled names, and a selector written twice. Do not turn a rule off to pass.
 - Each screen has its own file and its own stylesheet in `src/screens`. Everything in that
   stylesheet sits inside the screen's own class, so it cannot reach another screen
   (`tests/styles.test.ts` checks this). Put styles or code in `src/shared` only when more
@@ -79,8 +79,11 @@
 - After any change to a stylesheet or to a screen's markup, run
   `npm run check:layout` before pushing. In every window size from the smallest
   supported phone up, it fails if something is cut off, overlaps, sticks out or scrolls
-  when it should not, or if a size or an arrangement changes within a layout. Fix the cause instead of adding a rule to cover it.
-- Run checks appropriate to the change (`npm test`, `npm run build`) and report
+  when it should not, or if a size or an arrangement changes within a layout. Fix the cause
+  instead of adding a rule to cover it.
+- GitHub runs the linter, the tests, the build and the layout check on every pull request
+  (`.github/workflows/checks.yml`).
+- Run checks appropriate to the change (`npm run lint`, `npm test`, `npm run build`) and report
   results and gaps. For file moves, verify paths and unchanged source bytes.
   Schema tests establish neither literary nor scholarly accuracy.
 - Keep the root README's layout, status, and build/test commands current.

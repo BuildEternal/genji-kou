@@ -2,19 +2,24 @@
 .genjikou {
   flex: none;
 }
+
 .genjikou .stroke {
   transition: all 0.35s ease;
 }
+
 .genjikou .faint {
   opacity: 0.18;
 }
+
 .pname {
   font-size: var(--size-name);
   color: var(--text);
 }
+
 .pname .romaji {
   font-style: italic;
 }
+
 .pgloss {
   font-size: var(--size-small);
   color: var(--text-soft);
@@ -31,6 +36,7 @@
     inset 0 0 0 3px color-mix(in srgb, var(--seal-text) 25%, transparent),
     0 0 30px color-mix(in srgb, var(--vermilion) 45%, transparent);
 }
+
 .seal.small {
   width: 2rem;
   height: 2rem;
@@ -43,10 +49,12 @@
   margin: 2rem 0 0;
   text-align: left;
 }
+
 .chart summary {
   cursor: pointer;
   color: var(--gold);
 }
+
 .chart-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
@@ -55,6 +63,7 @@
   margin-top: 1rem;
   overflow-wrap: normal;
 }
+
 .chart-cell {
   position: relative;
   display: grid;
@@ -71,21 +80,25 @@
     border-color 0.3s,
     background 0.3s;
 }
+
 .chart-cell .genjikou {
   width: 2.4rem;
   height: 2.4rem;
   margin-bottom: 0.2rem;
   color: var(--ink-soft);
 }
+
 .chart-cell [lang='ja'] {
   color: var(--text-soft);
 }
+
 .chart-cell .romaji {
   white-space: nowrap;
   font-size: var(--size-tiny);
   font-style: italic;
   color: var(--text-soft);
 }
+
 .chart-cell .chart-en {
   font-size: var(--size-tiny);
   line-height: 1.25;
@@ -93,22 +106,28 @@
   text-wrap: balance;
   color: var(--text-soft);
 }
+
 .chart-cell.seen {
   border-color: var(--gold-soft);
   background: var(--gold-wash);
 }
+
 .chart-cell.seen .genjikou {
   color: var(--gold);
 }
+
 .chart-cell.seen [lang='ja'] {
   color: var(--text);
 }
+
 .chart-cell.guess {
   border: 1px dashed var(--text-soft);
 }
+
 .chart-cell.guess .genjikou {
   color: var(--text-soft);
 }
+
 .chart-cell.won::after {
   content: '玉';
   position: absolute;

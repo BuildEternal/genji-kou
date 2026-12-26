@@ -46,6 +46,7 @@ works). From the repository root:
 npm ci
 npm run dev       # local dev server; open the Local URL Vite prints
 npm test          # Vitest logic and interface tests
+npm run lint      # look for mistakes in the stylesheets
 npm run check:layout  # look for overlaps, cut-off text and small shifts at every window size (needs Chrome)
 npm run build     # type-check and build static files into dist/
 npm run preview   # serve the build locally

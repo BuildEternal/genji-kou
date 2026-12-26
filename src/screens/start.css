@@ -10,16 +10,19 @@
     gap: 0.75rem;
     width: min(30rem, 100%);
   }
+
   .actions {
     width: min(30rem, 100%);
     flex-wrap: nowrap;
   }
+
   /* Together exactly as wide as the modes. */
   .actions button {
     min-width: 0;
     flex: 1 1 0;
     padding-inline: 0.5rem;
   }
+
   .mode {
     position: relative;
     display: grid;
@@ -34,6 +37,7 @@
       border-color 0.2s,
       background 0.2s;
   }
+
   .mode input {
     position: absolute;
     top: 0;
@@ -45,25 +49,30 @@
     opacity: 0;
     pointer-events: none;
   }
+
   .mode strong {
     font-size: var(--size-large);
     font-weight: 600;
   }
+
   .mode > span {
     font-size: var(--size-small);
     color: var(--text-soft);
     line-height: 1.5;
     text-wrap: pretty;
   }
+
   /* A line for each sentence. */
   .mode .keep {
     display: block;
   }
+
   .mode.chosen,
   .mode:has(input:checked) {
     border-color: var(--gold);
     background: var(--gold-wash);
   }
+
   .mode:has(input:focus-visible) {
     outline: 2px solid var(--gold);
     outline-offset: -4px;
@@ -75,9 +84,11 @@
       grid-template-columns: 1fr 1fr;
       width: 100%;
     }
+
     .mode {
       padding-inline: 1rem;
     }
+
     .actions {
       width: 100%;
     }

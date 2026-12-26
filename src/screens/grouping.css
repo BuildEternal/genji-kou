@@ -1,6 +1,7 @@
 /* The answer: a circle for each poem on a board, under a live drawing of the pattern. */
 .grouping {
   --least: 28rem;
+
   gap: 0.75rem;
   text-align: center;
 
@@ -9,16 +10,19 @@
     line-height: 1.2;
     margin: 0;
   }
+
   .lead {
     margin: 0 auto;
     font-size: var(--size-normal);
     line-height: 1.4;
     text-wrap: balance;
   }
+
   /* A line for each instruction. */
   .lead > span {
     display: block;
   }
+
   .lead svg {
     display: inline-block;
     width: 1.15em;
@@ -26,24 +30,30 @@
     margin: 0 0.1em;
     vertical-align: -0.22em;
   }
+
   /* The practice tip has just said it. */
   .tip ~ .lead .goal {
     display: none;
   }
+
   .lead .by-touch {
     display: none;
   }
+
   @media (hover: none) {
     .lead .by-mouse {
       display: none;
     }
+
     .lead .by-touch {
       display: inline;
     }
+
     .lead > .by-touch {
       display: block;
     }
   }
+
   .answer-board {
     flex: 1;
     min-height: 0;
@@ -58,11 +68,12 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-touch-callout: none;
     user-select: none;
-    -webkit-user-select: none;
   }
+
   .answer-board > :not(.live-pattern) {
     flex: none;
   }
+
   .live-pattern {
     flex: 1;
     min-height: 0;
@@ -70,12 +81,14 @@
     flex-direction: column;
     justify-content: center;
   }
+
   .live-pattern .genjikou {
     flex: 0 1 12rem;
     min-height: 0;
     width: 100%;
     color: var(--gold);
   }
+
   /* Always the height of a pattern's name and its line of English, so that nothing moves when the name appears. */
   .live-name {
     flex: none;
@@ -85,19 +98,23 @@
     align-content: center;
     line-height: 1.5rem;
   }
+
   .live-name [lang='ja'] {
     line-height: 1;
   }
+
   .dye-row,
   .reread-row {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
   }
+
   .dye-slot {
     display: grid;
     justify-items: center;
     gap: 0.35rem;
   }
+
   .dye {
     width: 3.6rem;
     min-height: 0;
@@ -118,51 +135,65 @@
       background 0.25s,
       box-shadow 0.25s;
   }
+
   @media (hover: hover) {
     .dye:hover {
       transform: scale(1.06);
     }
   }
+
   .dye:active,
   .dye.pressed {
     transform: scale(0.94);
   }
+
   .dye.empty {
     background: transparent;
     box-shadow: none;
     border: 2px dashed var(--gold-soft);
   }
+
   .dye span {
     display: block;
     line-height: 1;
     text-shadow: 0 1px 2px var(--shadow);
   }
+
   .dye-ai {
     --dye: var(--ai);
   }
+
   .dye-beni {
     --dye: var(--beni);
   }
+
   .dye-kuchinashi {
     --dye: var(--kuchinashi);
+
     color: var(--ink);
   }
+
   .dye-kuchinashi span {
     text-shadow: none;
   }
+
   .dye-matsuba {
     --dye: var(--matsuba);
   }
+
   .dye-fuji {
     --dye: var(--fuji);
   }
+
   .dye-no {
     font-size: var(--size-small);
     color: var(--text-soft);
   }
+
   .reread-row {
     margin-top: 0.3rem;
   }
+
   .reread {
     justify-self: center;
     display: grid;
@@ -179,45 +210,57 @@
     cursor: pointer;
     transition: color 0.2s;
   }
+
   @media (hover: hover) {
     .reread:hover {
       color: var(--gold);
     }
   }
+
   .reread svg {
     display: block;
   }
 
   @media (width < 40rem) {
     gap: 0.625rem;
+
     .lead {
       font-size: var(--size-small);
     }
+
     .dye {
       width: 3rem;
     }
   }
+
   /* A low window: the board on the right, everything else on the left. */
   @media (width >= 40rem) and (height < 38rem) {
     --least: 14.5rem;
+
     gap: 0.5rem 1.5rem;
     grid-template: 1fr repeat(4, auto) 1fr / minmax(0, 1fr) minmax(0, 1.25fr);
+
     > * {
       grid-column: 1;
     }
+
     > h1 {
       grid-row: 2;
     }
+
     > .tip {
       grid-row: 3;
     }
+
     > .lead {
       grid-row: 4;
       font-size: var(--size-small);
     }
+
     > .actions {
       grid-row: 5;
     }
+
     > .answer-board {
       grid-area: 1 / 2 / -1 / 3;
       align-self: center;
@@ -226,12 +269,15 @@
       width: 100%;
       padding: 0.7rem 1rem 0.6rem;
     }
+
     .dye {
       width: 3rem;
     }
+
     .live-name {
       margin: 0.2rem 0 0.3rem;
     }
+
     .reread-row {
       margin-top: 0;
     }
@@ -243,6 +289,7 @@
         background 0.25s,
         box-shadow 0.25s;
     }
+
     .dye:is(:hover, :active, .pressed) {
       transform: none;
     }
