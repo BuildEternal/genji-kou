@@ -1,7 +1,7 @@
 /* The top bar (top-bar.ts). */
 .top {
-  --side: 2.5rem;
-  --gap: 0.5rem;
+  --side: var(--space-wide);
+  --gap: var(--space-small);
 
   position: absolute;
   inset: 0 0 auto;
@@ -10,7 +10,7 @@
   align-items: center;
   justify-content: space-between;
   min-height: var(--bar);
-  padding: 0.5rem var(--side);
+  padding: var(--space-small) var(--side);
 }
 
 /* Long game pages carry it along as they scroll. */
@@ -21,7 +21,7 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-small);
   color: var(--text);
   text-decoration: none;
   font-size: var(--size-heading);
@@ -41,7 +41,7 @@
 /* Caps centered on the kanji ink, which sits low in its em box. */
 .brand-en {
   display: block;
-  margin-left: 0.9rem;
+  margin-left: var(--space-normal);
   font-size: var(--size-label);
   line-height: 1;
   letter-spacing: 0.3em;
@@ -119,7 +119,7 @@ button.brand {
   background: transparent;
   border: 1px solid var(--gold-line);
   border-radius: 999px;
-  padding: 0.3rem 0.9rem;
+  padding: var(--space-tiny) var(--space-medium);
   cursor: pointer;
 }
 
@@ -161,7 +161,7 @@ button.brand {
 
 @media (width < 40rem) {
   .top {
-    --side: 1rem;
+    --side: var(--space-normal);
   }
 
   .where {

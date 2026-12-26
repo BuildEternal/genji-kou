@@ -69,9 +69,10 @@
 - Within a layout, text, gaps and paddings have one fixed size. Do not add rules that only
   make resizing smoother: a clean switch from one layout to the next is right. Only a poem's
   paper and the board follow the window, and a poem's type follows its paper.
-- Colors and text sizes have names, listed at the top of `src/shared/base.css`; use those, and
-  add one only when none fits. `npm run lint` (Stylelint, `stylelint.config.js`) checks this, the
-  window sizes, misspelled names, and a selector written twice. Do not turn a rule off to pass.
+- Colors, text sizes and spaces (gaps, margins and paddings) have names, listed at the top of
+  `src/shared/base.css`; use those, and add one only when none fits. A space that belongs to the
+  text around it may be in `em`. `npm run lint` (Stylelint, `stylelint.config.js`) checks this,
+  the window sizes, misspelled names, and a selector written twice. Do not turn a rule off to pass.
 - Each screen has its own file and its own stylesheet in `src/screens`. Everything in that
   stylesheet sits inside the screen's own class, so it cannot reach another screen
   (`tests/styles.test.ts` checks this). Put styles or code in `src/shared` only when more

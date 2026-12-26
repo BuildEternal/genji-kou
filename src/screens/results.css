@@ -5,14 +5,14 @@
 
   h1 {
     font-size: var(--size-title);
-    margin: 0 0 1rem;
+    margin: 0 0 var(--space-normal);
   }
 
   .compare {
     display: flex;
     justify-content: center;
-    gap: 3rem;
-    margin: 1.5rem 0;
+    gap: var(--space-huge);
+    margin: var(--space-large) 0;
   }
 
   .compare figure {
@@ -25,7 +25,7 @@
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--text-soft);
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--space-small);
   }
 
   .compare .genjikou {
@@ -46,8 +46,8 @@
 
   .compare p {
     display: grid;
-    gap: 0.1rem;
-    margin: 0.4rem 0 0;
+    gap: var(--space-tiny);
+    margin: var(--space-small) 0 0;
   }
 
   .genjikou.draw .stroke {
@@ -64,14 +64,14 @@
     width: 5.5rem;
     height: 5.5rem;
     font-size: var(--size-display);
-    margin: 0 auto 0.5rem;
+    margin: 0 auto var(--space-small);
     animation: stamp 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) both 0.15s;
   }
 
   .pairs {
     color: var(--text-soft);
     max-width: 40rem;
-    margin: 1rem auto 2rem;
+    margin: var(--space-normal) auto var(--space-wide);
   }
 
   .pairs p {
@@ -79,23 +79,23 @@
   }
 
   .pairs p + p {
-    margin-top: 0.5rem;
+    margin-top: var(--space-small);
   }
 
   .round-points {
-    margin-top: 0.4rem;
+    margin-top: var(--space-small);
     font-size: var(--size-large);
     color: var(--gold);
   }
 
   .groups {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--space-large);
     text-align: left;
   }
 
   .group-card {
-    padding: 1.5rem;
+    padding: var(--space-large);
     background: color-mix(in srgb, var(--lacquer-2) 60%, transparent);
     border: 1px solid var(--gold-line);
     animation: fade-up 0.5s ease both;
@@ -123,21 +123,21 @@
   }
 
   .group-card h2 {
-    margin: 0.3rem 0;
+    margin: var(--space-tiny) 0;
     font-size: var(--size-heading);
   }
 
   .context {
     color: var(--text-soft);
-    margin: 0.25rem 0 0.75rem;
+    margin: var(--space-tiny) 0 var(--space-medium);
   }
 
   .hook-line {
-    margin: 0 0 0.25rem;
+    margin: 0 0 var(--space-tiny);
   }
 
   .hook-label {
-    margin: 0 0 0.2rem;
+    margin: 0 0 var(--space-tiny);
     font-size: var(--size-label);
     letter-spacing: 0.15em;
     text-transform: uppercase;
@@ -168,8 +168,8 @@
   .revealed {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-top: 1rem;
+    gap: var(--space-normal);
+    margin-top: var(--space-normal);
   }
 
   .slip {
@@ -179,7 +179,7 @@
   .slip-body {
     flex-direction: column-reverse;
     align-items: center;
-    gap: 1rem;
+    gap: var(--space-normal);
   }
 
   .slip .en {
@@ -187,7 +187,7 @@
   }
 
   .slip blockquote {
-    margin: 0.5rem 0 0.75rem;
+    margin: var(--space-small) 0 var(--space-medium);
     font-size: var(--size-large);
     line-height: 1.5;
   }
@@ -204,7 +204,7 @@
 
       .slip-body {
         flex-direction: row;
-        gap: 2rem;
+        gap: var(--space-wide);
       }
 
       .en {
@@ -227,15 +227,15 @@
   .gloss-note {
     font-size: var(--size-small);
     color: var(--ink-soft);
-    margin: 1rem 0 0;
-    padding-top: 0.6rem;
+    margin: var(--space-normal) 0 0;
+    padding-top: var(--space-small);
     border-top: 1px dotted var(--paper-line);
   }
 
   .attribution {
     font-size: var(--size-small);
     color: var(--ink-soft);
-    margin: 0.75rem 0 0;
+    margin: var(--space-medium) 0 0;
   }
 
   .attribution a {
@@ -250,7 +250,7 @@
     .compare {
       flex-direction: column;
       align-items: center;
-      gap: 1.5rem;
+      gap: var(--space-large);
     }
 
     .compare figure {
@@ -258,7 +258,7 @@
     }
 
     .slip {
-      padding: 1.5rem;
+      padding: var(--space-large);
     }
   }
 

@@ -48,7 +48,7 @@ label {
 button {
   border: 1px solid transparent;
   border-radius: 4px;
-  padding: 0.8rem 1.4rem;
+  padding: var(--space-medium) var(--space-large);
   font-weight: 600;
   min-height: 48px;
 }
@@ -75,8 +75,8 @@ body {
   overflow-x: clip;
 }
 
-/* Every color and text size in the game. The other stylesheets use these names, never a color or a
-   size of their own (tests/styles.test.ts checks this). */
+/* Every color, text size and space in the game. The other stylesheets use these names, never a color
+   or a size of their own (stylelint.config.js checks this). */
 :root {
   font-synthesis: none;
 
@@ -121,6 +121,15 @@ body {
   --size-title: 2.5rem; /* the title of a screen */
   --size-display: 3rem; /* the final score */
   --size-game-title: 6.5rem; /* on the home screen */
+
+  /* Gaps, margins and paddings. */
+  --space-tiny: 0.25rem;
+  --space-small: 0.5rem;
+  --space-medium: 0.75rem;
+  --space-normal: 1rem;
+  --space-large: 1.5rem;
+  --space-wide: 2rem;
+  --space-huge: 3rem;
 }
 
 #app {
