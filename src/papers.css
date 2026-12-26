@@ -64,6 +64,12 @@
   border-image: url('./assets/papers/gold-rim.webp') 36 / 12px repeat;
 }
 
+/* The poem's number stands clear of the border's corner. */
+:root[data-paper='border'] .slip-no {
+  top: 1.25rem;
+  left: 1.4rem;
+}
+
 /* Marbled poem paper, on poems only, under a thin veil that keeps the text easy to read. */
 :root[data-paper='marbled'] .slip[data-sheet] {
   --veil: color-mix(in srgb, var(--paper) 25%, transparent);
