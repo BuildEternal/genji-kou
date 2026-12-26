@@ -1,0 +1,14 @@
+/* How to Play: a page of three steps. */
+.screen-howto {
+  .howto { width: min(50rem, 100%); }
+  .steps { list-style: none; padding: 0; margin: 1.1rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.75rem; }
+  .steps li { margin: 0; padding-top: .9rem; border-top: 1px solid rgba(142, 116, 67, .35); }
+  .steps h2 { margin-top: 0; }
+  .steps span[lang="ja"] { line-height: 0; } /* a kanji inside a sentence must not push its line down */
+
+  @media (width < 40rem) {
+    .steps { grid-template-columns: 1fr; margin-top: .9rem; gap: .9rem; }
+    .steps li { padding-top: .8rem; }
+    .actions { width: min(30rem, 100%); }
+  }
+}

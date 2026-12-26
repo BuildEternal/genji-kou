@@ -67,7 +67,11 @@
   between them: narrow, `(width < 40rem)`; low, `(width >= 40rem) and (height < 38rem)`;
   and the normal one. Do not add another size. Where something must differ more finely,
   prefer one fixed value, then one `clamp`.
-- After any change to `src/style.css` or to a screen's markup, run
+- Each screen has its own file and its own stylesheet in `src/screens`. Everything in that
+  stylesheet sits inside the screen's own class, so it cannot reach another screen
+  (`tests/styles.test.ts` checks this). Put styles or code in `src/shared` only when more
+  than one screen needs them, and remember that a change there can change every screen.
+- After any change to a stylesheet or to a screen's markup, run
   `npm run check:layout` before pushing. In every window size from the smallest
   supported phone up, it fails if something is cut off, overlaps, sticks out, scrolls
   when it should not, or shifts slightly where a layout begins. Fix the cause; add a size

@@ -30,7 +30,7 @@ texts sit next to the font files.
 | `noto-serif-jp-500.woff2`, `noto-serif-jp-700.woff2` | [Noto Serif JP](https://github.com/notofonts/noto-cjk) by Google (subset to the characters the game uses, including the 〱 repeat mark; `scripts/subset_fonts.py`) | OFL 1.1 (`OFL-NotoSerifJP.txt`) |
 | `newsreader.woff2`, `newsreader-italic.woff2` | [Newsreader](https://github.com/productiontype/Newsreader) by Production Type (Latin subset with macrons; `scripts/subset_fonts.py`) | OFL 1.1 (`OFL-Newsreader.txt`) |
 
-## Icons (in `src/app.ts`)
+## Icons (in `src/screens/grouping.ts`)
 
 | Icon | Original | Author | License |
 | --- | --- | --- | --- |

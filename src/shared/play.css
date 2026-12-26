@@ -1,0 +1,18 @@
+/* Reading and grouping: always exactly the height of the window. What is around them has a fixed
+   height and the paper or the board takes the rest, so the size of everything depends only on the
+   window, never on the poem or the answer, and the button is in the same place on both. */
+main.play { --sides: max(1rem, 50% - 30rem); flex: 1; min-height: 0; width: 100%; padding: .5rem var(--sides) max(1rem, env(safe-area-inset-bottom)); } /* as wide as the window, so that it cuts off no glow or shadow */
+.play { display: flex; align-items: safe center; overflow-y: auto; } /* also while leaving, or the screen would jump up as it fades */
+/* On a phone they fill any window, so the button is at the bottom, within reach of a thumb. As the
+   window gets wider they get shorter, down to 40rem in the middle of a laptop's. */
+.play > * { display: flex; flex-direction: column; width: 100%; height: 100%; max-height: max(40rem, 160rem - 300vw); min-height: var(--least); }
+.play > * > * { flex: none; }
+.play .actions { margin: 0; }
+.play .actions button { min-width: 11rem; }
+.play .tip { width: 100%; margin: 0 auto; padding: .4rem .8rem; font-size: clamp(.85rem, 2.1dvh, .95rem); line-height: 1.35; text-align: left; }
+
+/* A low window, such as a phone on its side: the paper or the board on one side, everything else beside it. */
+@media (width >= 40rem) and (height < 38rem) {
+  main.play { padding: .25rem var(--sides) max(.75rem, env(safe-area-inset-bottom)); }
+  .play > * { display: grid; }
+}
