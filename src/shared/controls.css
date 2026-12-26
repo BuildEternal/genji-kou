@@ -4,8 +4,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
-  margin: 2rem 0 1rem;
+  gap: var(--space-medium);
+  margin: var(--space-wide) 0 var(--space-normal);
 }
 
 button.primary,
@@ -17,7 +17,6 @@ button.secondary {
      text-box keep the untrimmed look. */
   text-box: trim-both cap alphabetic;
   letter-spacing: 0.04em;
-  padding: 0.8rem 1.8rem;
   border-radius: 2px;
   cursor: pointer;
   transition:
@@ -89,8 +88,8 @@ button.secondary {
 
 .tip {
   max-width: 40rem;
-  margin: 0 auto 1.5rem;
-  padding: 0.8rem 1.1rem;
+  margin: 0 auto var(--space-large);
+  padding: var(--space-medium) var(--space-normal);
   font-size: var(--size-normal);
   color: var(--text);
   background: var(--gold-wash);
@@ -102,7 +101,7 @@ button.secondary {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--gold);
-  margin-right: 0.4rem;
+  margin-right: var(--space-small);
 }
 
 /* A kanji inside a sentence must not push its line down. */
@@ -112,5 +111,5 @@ button.secondary {
 
 /* The game seed, under the results and the final record. */
 .seed-line code {
-  margin: 0 0.35rem;
+  margin: 0 var(--space-tiny);
 }

@@ -1,10 +1,10 @@
 /* Home: the title, the way into the menus, and a little incense smoke. */
 .screen-home {
   h1 {
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--space-medium);
     display: grid;
     justify-items: center;
-    gap: 0.4rem;
+    gap: var(--space-small);
     font-size: inherit;
   }
 
@@ -26,14 +26,14 @@
   }
 
   .tagline {
-    margin: 0 0 2.25rem;
+    margin: 0 0 var(--space-wide);
     font-size: var(--size-normal);
     color: var(--text-soft);
   }
 
   .menu-buttons {
     display: grid;
-    gap: 0.8rem;
+    gap: var(--space-medium);
     width: min(16rem, 100%);
   }
 
@@ -56,10 +56,9 @@
   .smoke span {
     position: absolute;
     bottom: 0;
-    left: 50%;
+    left: calc(50% - 1.5rem);
     width: 3rem;
     height: 3rem;
-    margin-left: -1.5rem;
     border-radius: 50%;
     background: radial-gradient(circle, color-mix(in srgb, var(--text) 16%, transparent), transparent 70%);
     filter: blur(6px);
@@ -107,7 +106,7 @@
   /* A low window, such as a phone on its side: use the width. */
   @media (width >= 40rem) and (height < 38rem) {
     .tagline {
-      margin-bottom: 1.25rem;
+      margin-bottom: var(--space-normal);
     }
 
     .menu-buttons {

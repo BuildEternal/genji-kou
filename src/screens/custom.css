@@ -7,11 +7,11 @@
     --edge: 1px solid var(--gold-soft);
 
     width: min(30rem, 100%);
-    padding: 1.1rem 1.25rem;
+    padding: var(--space-normal);
   }
 
   .menu-scroll {
-    padding: 0 1rem;
+    padding: 0 var(--space-normal);
   }
 
   .row {
@@ -19,7 +19,7 @@
     display: grid;
     grid-template-columns: 1fr 2rem var(--control);
     align-items: center;
-    gap: 0.4rem;
+    gap: var(--space-small);
     box-sizing: content-box;
     height: 3.125rem;
     color: var(--ink);
@@ -32,7 +32,7 @@
   .field {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: var(--space-small);
     font-size: var(--size-normal);
     white-space: nowrap;
   }
@@ -118,7 +118,7 @@
     flex: 1;
     display: grid;
     place-items: center;
-    padding: 0 0.4rem;
+    padding: 0 var(--space-tiny);
     font-size: var(--size-normal);
     color: var(--ink-soft);
     white-space: nowrap;
@@ -178,7 +178,7 @@
     position: absolute;
     z-index: 4;
     inset: calc(100% + 0.25rem) 0 auto;
-    padding: 0.25rem;
+    padding: var(--space-tiny);
     background: var(--paper);
     border: var(--edge);
     border-radius: 2px;
@@ -223,7 +223,7 @@
   }
 
   #seed {
-    padding: 3px 0.5rem 0;
+    padding: 0.19em var(--space-small) 0; /* the font sits a little high in its line */
     font: 400 var(--size-normal) var(--serif);
     letter-spacing: 0.04em;
     text-align: center;
@@ -327,7 +327,7 @@
     left: 0;
     right: 0;
     top: calc(100% - 0.3rem);
-    padding: 0.75rem 0.95rem;
+    padding: var(--space-medium) var(--space-normal);
     font-size: var(--size-small);
     line-height: 1.45;
     white-space: normal;
@@ -395,20 +395,20 @@
     .custom-form {
       --control: 7.5rem;
 
-      padding: 0.85rem 0.75rem;
+      padding: var(--space-medium);
     }
 
     .menu-scroll {
-      padding: 0 0.4rem;
+      padding: 0 var(--space-tiny);
     }
 
     .field {
       font-size: var(--size-normal);
-      gap: 0.35rem;
+      gap: var(--space-tiny);
     }
 
     .row {
-      gap: 0.15rem;
+      gap: var(--space-tiny);
       grid-template-columns: 1fr 1.75rem var(--control);
     }
 

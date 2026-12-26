@@ -4,12 +4,12 @@
 
 /* As wide as the window, so that it cuts off no glow or shadow. */
 main.play {
-  --sides: max(1rem, 50% - 30rem);
+  --sides: max(var(--space-normal), 50% - 30rem);
 
   flex: 1;
   min-height: 0;
   width: 100%;
-  padding: 0.5rem var(--sides) max(1rem, env(safe-area-inset-bottom));
+  padding: var(--space-small) var(--sides) max(var(--space-normal), env(safe-area-inset-bottom));
 }
 
 /* Also while leaving, or the screen would jump up as it fades. */
@@ -44,7 +44,7 @@ main.play {
 .play .tip {
   width: 100%;
   margin: 0 auto;
-  padding: 0.4rem 0.8rem;
+  padding: var(--space-small) var(--space-medium);
   font-size: var(--size-normal);
   line-height: 1.35;
   text-align: left;
@@ -64,7 +64,7 @@ main.play {
 /* A low window, such as a phone on its side: the paper or the board on one side, everything else beside it. */
 @media (width >= 40rem) and (height < 38rem) {
   main.play {
-    padding: 0.25rem var(--sides) max(0.75rem, env(safe-area-inset-bottom));
+    padding: var(--space-tiny) var(--sides) max(var(--space-medium), env(safe-area-inset-bottom));
   }
 
   .play > * {
