@@ -24,7 +24,7 @@ main.stage-intro {
   flex: none;
 }
 .menu-screen > h1 {
-  font-size: var(--title);
+  font-size: var(--size-title);
   margin: 0 0 1.1rem;
 }
 .menu-screen .actions {
@@ -45,9 +45,7 @@ main.stage-intro {
 }
 /* The paper on a menu. Its frame holds still and the text or the form scrolls inside it. */
 .menu-screen .slip {
-  box-shadow:
-    0 6px 20px -4px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(142, 116, 67, 0.35);
+  box-shadow: var(--low-paper-shadow);
   flex: 0 1 auto;
   min-height: 0;
   display: flex;
@@ -58,14 +56,14 @@ main.stage-intro {
 /* How to Play and Credits: a page of paper. */
 .page h2 {
   margin: 1.1rem 0 0.3rem;
-  font: 600 0.8rem var(--serif);
+  font: 600 var(--size-label) var(--serif);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--gold-soft);
 }
 .page p,
 .page li {
-  font-size: 0.95rem;
+  font-size: var(--size-normal);
   line-height: 1.55;
   margin: 0.3rem 0;
 }
@@ -80,7 +78,7 @@ main.stage-intro {
 /* Long text fades out at the edges it scrolls past; its padding keeps the first and last lines clear of the fade. */
 .slip.page .menu-scroll {
   padding-bottom: 1.25rem;
-  mask-image: linear-gradient(transparent, #000 0.7rem calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(transparent, black 0.7rem calc(100% - 1.25rem), transparent);
 }
 .page .menu-scroll > :first-child {
   margin-top: 0;
@@ -137,6 +135,10 @@ main.stage-intro {
 
 /* Phones. The smallest window aimed at is 360 by 550: a 360 by 640 phone, or an iPhone SE, less the browser's own bars. */
 @media (width < 40rem) {
+  .page p,
+  .page li {
+    font-size: var(--size-small);
+  }
   .slip.page .menu-scroll {
     padding-inline: 1rem;
   }

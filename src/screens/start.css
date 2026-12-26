@@ -1,5 +1,6 @@
 /* Start Game: the presets in a column; pick one, then Begin or Customize. */
 .screen-start {
+  /* Always the same height as each other. */
   .modes {
     border: 0;
     padding: 0;
@@ -8,16 +9,17 @@
     grid-auto-rows: 1fr;
     gap: 0.75rem;
     width: min(30rem, 100%);
-  } /* always the same height as each other */
+  }
   .actions {
     width: min(30rem, 100%);
     flex-wrap: nowrap;
   }
+  /* Together exactly as wide as the modes. */
   .actions button {
     min-width: 0;
     flex: 1 1 0;
     padding-inline: 0.5rem;
-  } /* together exactly as wide as the modes */
+  }
   .mode {
     position: relative;
     display: grid;
@@ -25,7 +27,7 @@
     gap: 0.2rem;
     padding: 1rem 1.25rem;
     text-align: left;
-    border: 1px solid rgba(200, 163, 90, 0.25);
+    border: 1px solid var(--gold-line);
     border-radius: 2px;
     cursor: pointer;
     transition:
@@ -44,27 +46,28 @@
     pointer-events: none;
   }
   .mode strong {
-    font-size: 1.15rem;
+    font-size: var(--size-large);
     font-weight: 600;
   }
-  .mode span {
-    font-size: 0.9rem;
+  .mode > span {
+    font-size: var(--size-small);
     color: var(--text-soft);
     line-height: 1.5;
     text-wrap: pretty;
   }
+  /* A line for each sentence. */
+  .mode .keep {
+    display: block;
+  }
   .mode.chosen,
   .mode:has(input:checked) {
     border-color: var(--gold);
-    background: rgba(200, 163, 90, 0.1);
+    background: var(--gold-wash);
   }
   .mode:has(input:focus-visible) {
     outline: 2px solid var(--gold);
     outline-offset: -4px;
   }
-  .mode span[lang='ja'] {
-    line-height: 0;
-  } /* a kanji inside a sentence must not push its line down */
 
   /* A low window, such as a phone on its side: use the width. */
   @media (width >= 40rem) and (height < 38rem) {

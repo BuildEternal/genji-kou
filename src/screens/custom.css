@@ -22,13 +22,13 @@
     color: var(--ink);
   }
   .row + .row {
-    border-top: 1px solid rgba(142, 116, 67, 0.22);
+    border-top: 1px solid var(--paper-line);
   }
   .field {
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    font-size: 1.05rem;
+    font-size: var(--size-normal);
     white-space: nowrap;
   }
   /* Center text on its capitals, as on the buttons. */
@@ -68,21 +68,21 @@
     border: 0;
     border-radius: 0;
     color: var(--ink);
-    background: rgba(142, 116, 67, 0.14);
+    background: var(--paper-wash);
     cursor: pointer;
     transition:
       background 0.2s,
       color 0.2s;
   }
   .stepper button:disabled {
-    color: rgba(93, 77, 66, 0.4);
+    color: color-mix(in srgb, var(--ink-soft) 40%, transparent);
     cursor: default;
   }
   .stepper output {
     flex: 1;
     align-self: center;
     text-align: center;
-    font: 600 1.15rem/1 var(--serif);
+    font: 600 var(--size-large)/1 var(--serif);
     font-variant-numeric: lining-nums tabular-nums;
   }
   .segmented label {
@@ -104,7 +104,7 @@
     display: grid;
     place-items: center;
     padding: 0 0.4rem;
-    font-size: 1rem;
+    font-size: var(--size-normal);
     color: var(--ink-soft);
     white-space: nowrap;
     transition:
@@ -135,7 +135,7 @@
     height: 100%;
     min-height: 0;
     padding: 0;
-    font: 400 1rem var(--serif);
+    font: 400 var(--size-normal) var(--serif);
     color: var(--ink);
     background: transparent;
     border: var(--edge);
@@ -160,7 +160,7 @@
     background: var(--paper);
     border: var(--edge);
     border-radius: 2px;
-    box-shadow: 0 4px 12px rgba(35, 26, 21, 0.3);
+    box-shadow: 0 4px 12px var(--shadow);
     opacity: 0;
     visibility: hidden;
     translate: 0 -0.3rem;
@@ -179,25 +179,25 @@
     display: grid;
     place-items: center;
     height: 2.5rem;
-    font-size: 1rem;
+    font-size: var(--size-normal);
     border-radius: 1px;
     cursor: pointer;
     transition: background 0.15s;
   }
   .dropdown .option.active {
-    background: rgba(142, 116, 67, 0.2);
+    background: var(--paper-wash);
   }
   .dropdown .option[aria-selected='true'] {
     color: var(--paper);
     background: var(--ink);
   }
   .dropdown .option[aria-selected='true'].active {
-    background: #3a2c24;
+    background: color-mix(in srgb, var(--ink) 88%, var(--paper));
   }
 
   #seed {
     padding: 3px 0.5rem 0;
-    font: 400 1rem var(--serif);
+    font: 400 var(--size-normal) var(--serif);
     letter-spacing: 0.04em;
     text-align: center;
     color: var(--ink);
@@ -210,7 +210,7 @@
       box-shadow 0.2s;
   }
   #seed::placeholder {
-    color: rgba(93, 77, 66, 0.85);
+    color: var(--ink-soft);
     font-style: italic;
     letter-spacing: 0;
     opacity: 1;
@@ -246,11 +246,12 @@
     visibility: hidden;
     transition-delay: 0s, 0.2s, 0s, 0s;
   }
+  /* A finger-sized target. */
   .reset::after {
     content: '';
     position: absolute;
     inset: -0.5rem 0 -0.5rem -0.3rem;
-  } /* a finger-sized target */
+  }
 
   /* The ? explainers. The tip lies over the neighboring rows, so opening one moves nothing. */
   .help {
@@ -267,7 +268,7 @@
     border: 0;
     border-radius: 50%;
     color: var(--paper);
-    background: #a08a5f;
+    background: var(--gold-soft);
     cursor: pointer;
     transition: background 0.2s;
   }
@@ -275,11 +276,12 @@
     width: 0.8rem;
     height: 0.8rem;
   }
+  /* A finger-sized target. */
   .help-button::after {
     content: '';
     position: absolute;
     inset: -0.8rem -0.6rem;
-  } /* a finger-sized target */
+  }
   .help-button[aria-expanded='true'] {
     background: var(--ink);
   }
@@ -290,7 +292,7 @@
     right: 0;
     top: calc(100% - 0.3rem);
     padding: 0.75rem 0.95rem;
-    font-size: 0.92rem;
+    font-size: var(--size-small);
     line-height: 1.45;
     white-space: normal;
     text-wrap: pretty;
@@ -298,7 +300,7 @@
     background: var(--lacquer);
     border: 1px solid var(--gold-soft);
     border-radius: 2px;
-    box-shadow: 0 4px 12px rgba(35, 26, 21, 0.4);
+    box-shadow: 0 4px 12px var(--shadow);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -306,9 +308,6 @@
       opacity 0.16s,
       visibility 0s 0.16s;
   }
-  .help-tip span[lang='ja'] {
-    line-height: 0;
-  } /* a kanji inside a sentence must not push its line down */
   .row:nth-last-child(-n + 2) .help-tip {
     top: auto;
     bottom: calc(100% - 0.3rem);
@@ -330,18 +329,18 @@
       transition-delay: 0s;
     }
     .stepper button:hover:enabled {
-      background: rgba(142, 116, 67, 0.28);
+      background: var(--paper-line);
     }
     .segmented input:not(:checked) + .option:hover {
-      background: rgba(142, 116, 67, 0.14);
+      background: var(--paper-wash);
       color: var(--ink);
     }
     .dropdown button:hover {
-      background: rgba(142, 116, 67, 0.14);
+      background: var(--paper-wash);
     }
     .reset:hover {
       color: var(--ink);
-      background: rgba(142, 116, 67, 0.2);
+      background: var(--paper-wash);
     }
   }
 
@@ -357,7 +356,7 @@
       padding: 0 0.4rem;
     }
     .field {
-      font-size: 1rem;
+      font-size: var(--size-normal);
       gap: 0.35rem;
     }
     .row {
@@ -369,7 +368,7 @@
     }
     .segmented .option {
       padding: 0;
-      font-size: 0.95rem;
+      font-size: var(--size-normal);
     }
   }
 

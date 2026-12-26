@@ -62,26 +62,27 @@
     border-radius: 50%;
     display: grid;
     place-items: center;
-    border: 1px dashed rgba(200, 163, 90, 0.4);
+    border: 1px dashed var(--gold-line);
     color: var(--text-soft);
-    font-size: 0.9rem;
+    font-size: var(--size-small);
     transition: all 0.3s;
   }
   .tray li.done {
     border-style: solid;
-    background: rgba(200, 163, 90, 0.18);
+    background: var(--gold-wash);
     color: var(--text);
   }
   .tray li.now {
     border: 1px solid var(--gold);
     color: var(--night);
     background: var(--gold);
-    box-shadow: 0 0 18px rgba(200, 163, 90, 0.6);
+    box-shadow: 0 0 18px var(--gold-glow);
   }
+  /* Digits centered on their height, like the buttons. */
   .tray li span {
     text-box: trim-both cap alphabetic;
     font-variant-numeric: lining-nums tabular-nums;
-  } /* digits centered on their height, like the buttons */
+  }
 
   /* A low window: the paper on the left, everything else on the right. */
   @media (width >= 40rem) and (height < 38rem) {

@@ -39,9 +39,10 @@ input {
 a {
   text-underline-offset: 4px;
 }
+/* Quick taps never zoom, wherever they land; pinching still does. */
 html {
   touch-action: manipulation;
-} /* quick taps never zoom, wherever they land; pinching still does */
+}
 button,
 label {
   -webkit-tap-highlight-color: transparent;
@@ -65,17 +66,18 @@ details {
 
 /* Dark all the way out, so overscroll and rubber-band stretch show night, not white. */
 html {
-  background: #120d0b;
-  scrollbar-gutter: stable;
-} /* a scrollbar coming or going does not push the top bar sideways */
+  background: var(--night);
+  color-scheme: dark;
+  scrollbar-gutter: stable; /* a scrollbar coming or going does not push the top bar sideways */
+}
 html,
 body {
   margin: 0;
   overflow-x: clip;
 }
-html {
-  color-scheme: dark;
-}
+
+/* Every color and text size in the game. The other stylesheets use these names, never a color or a
+   size of their own (tests/styles.test.ts checks this). */
 :root {
   --night: #120d0b;
   --lacquer: #1d1512;
@@ -84,11 +86,22 @@ html {
   --paper-2: #e6d8bd;
   --ink: #231a15;
   --ink-soft: #5d4d42;
+  --paper-link: #7a4a1f;
+  --paper-wash: rgba(142, 116, 67, 0.15); /* behind something on paper */
+  --paper-line: rgba(142, 116, 67, 0.33); /* a line or a frame on paper */
   --gold: #c8a35a;
+  --gold-light: #d9b56b;
   --gold-soft: #8e7443;
+  --gold-wash: rgba(200, 163, 90, 0.1); /* behind something on the dark ground */
+  --gold-line: rgba(200, 163, 90, 0.4); /* a line or a frame on the dark ground */
+  --gold-glow: rgba(200, 163, 90, 0.6);
   --vermilion: #b8382a;
+  --seal-text: #fff4ea;
   --text: #ece2cf;
   --text-soft: #b5a690;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --low-paper-shadow:
+    0 6px 20px -4px var(--shadow), inset 0 0 0 1px var(--paper-line); /* paper that lies close to what is under it */
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --mincho: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
   --ai: #2b4a7e;
@@ -96,26 +109,35 @@ html {
   --kuchinashi: #e1a93a;
   --matsuba: #3e6b3f;
   --fuji: #8a6aa8;
+
+  --size-tiny: 0.65rem; /* the chart of 52 patterns */
+  --size-label: 0.8rem; /* small capitals */
+  --size-small: 0.875rem;
+  --size-normal: 1rem;
+  --size-large: 1.125rem;
+  --size-name: 1.3rem; /* a pattern's name, and the game's in the top bar */
+  --size-heading: 1.5rem;
+  --size-title: 2.5rem; /* the title of a screen */
+  --size-display: 3rem; /* the final score */
 }
 #app {
   --bar: 3.75rem; /* the top bar */
-  --title: 2.5rem; /* the size of a screen's title */
   min-height: 100vh;
   min-height: 100dvh; /* a phone's window without its browser bars */
   position: relative;
   display: flex;
   flex-direction: column;
   color: var(--text);
-  font: 400 1.125rem/1.6 var(--serif);
+  font: 400 var(--size-large)/1.6 var(--serif);
 }
 @media (width < 40rem) {
-  #app {
-    --title: 1.75rem;
+  :root {
+    --size-title: 1.75rem;
   }
 }
 @media (width >= 40rem) and (height < 38rem) {
-  #app {
-    --title: 1.5rem;
+  :root {
+    --size-title: 1.5rem;
   }
 }
 /* The glow belongs to the window, not the page, so it stays the same from one screen to the next. */
@@ -125,8 +147,13 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(200, 163, 90, 0.1), transparent 70%),
-    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(184, 56, 42, 0.08), transparent 70%), var(--night);
+    radial-gradient(ellipse 70% 50% at 50% 0%, var(--gold-wash), transparent 70%),
+    radial-gradient(
+      ellipse 90% 60% at 50% 110%,
+      color-mix(in srgb, var(--vermilion) 8%, transparent),
+      transparent 70%
+    ),
+    var(--night);
 }
 [lang='ja'] {
   font-family: var(--mincho);
@@ -157,16 +184,17 @@ em {
   white-space: nowrap;
 }
 .fine {
-  font-size: 0.875rem;
+  font-size: var(--size-small);
   color: var(--text-soft);
 }
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
+/* Focused by script for screen readers; it is not a control. */
 h1:focus {
   outline: none;
-} /* focused by script for screen readers; it is not a control */
+}
 /* A line may break between these pieces but never inside one (see keep in text.ts). */
 .keep {
   display: inline-block;

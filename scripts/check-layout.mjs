@@ -1,15 +1,15 @@
 /**
  * Checks every screen of the game in thousands of window sizes. The game has three layouts (LAYOUTS),
- * and this makes sure of three things:
+ * and this makes sure of two things:
  *
- * 1. Only three: an @media rule about the window's size is always one of those in LAYOUTS.
+ * 1. Steady: within a layout, text, gaps, margins, paddings and the arrangement never change with the
+ * window, so nothing creeps or jumps as the window is resized. Only a poem's paper may, because its
+ * contents follow the size of the paper.
  *
- * 2. Steady: within a layout, text, gaps, margins and paddings never change with the window, so
- * nothing creeps or jumps as the window is resized. Only a poem's type may, because it is sized from
- * its paper.
- *
- * 3. Fit: in every window from the smallest supported size up, nothing is cut off, overlaps, sticks
+ * 2. Fit: in every window from the smallest supported size up, nothing is cut off, overlaps, sticks
  * out, or makes a one-window screen scroll.
+ *
+ * What can be seen in the stylesheets themselves is checked in tests/styles.test.ts.
  *
  * Usage: npm run check:layout [screen ...]
  * It needs Chrome; set CHROME_PATH if it is not installed in the usual place.
@@ -17,10 +17,10 @@
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 
-/** The layouts: the @media rule that chooses each one, and windows from all over its range. The last is for all other windows. */
+/** The layouts, and windows from all over the range of each: phones, less than 640 wide; low windows, less than 608 tall; and all others. */
 const LAYOUTS = [
-  { name: 'phone', rule: '(width < 40rem)', windows: [[390, 760], [360, 550], [430, 900], [560, 640], [639, 550], [639, 1100]] },
-  { name: 'low', rule: '(width >= 40rem) and (height < 38rem)', windows: [[844, 390], [640, 330], [667, 375], [960, 500], [1280, 607], [1920, 450]] },
+  { name: 'phone', windows: [[390, 760], [360, 550], [430, 900], [560, 640], [639, 550], [639, 1100]] },
+  { name: 'low', windows: [[844, 390], [640, 330], [667, 375], [960, 500], [1280, 607], [1920, 450]] },
   { name: 'normal', windows: [[1280, 800], [640, 608], [640, 1100], [800, 700], [960, 900], [1280, 640], [1920, 1100]] },
 ];
 /** The windows that must fit: the smallest phone less its browser's bars, upright and on its side. */
@@ -34,6 +34,11 @@ const click = async (page, selector, times = 1) => {
 };
 const startGame = async page => { await click(page, '#start-menu'); await click(page, '.mode'); await click(page, '#start-button'); };
 const readAll = page => click(page, '#next', 5);
+/** Plays the first round of the game with this seed, up to the answer. */
+const playSeed = async (page, seed) => {
+  await click(page, '#start-menu'); await click(page, '#customize'); await page.locator('#seed').fill(seed);
+  await click(page, '#custom-begin'); await readAll(page); await fillCircles(page); await click(page, '#submit-answer');
+};
 const fillCircles = async page => { for (let i = 0; i < 5; i++) await click(page, `.dye[data-poem="${i}"]`); };
 /** How to get to each screen from the home screen, and (in SHOWS) how to tell that it is there. */
 const SCREENS = {
@@ -49,6 +54,14 @@ const SCREENS = {
   'practice grouping': async page => { await SCREENS['practice reading'](page); await readAll(page); },
   'reopened poem': async page => { await SCREENS.grouping(page); await click(page, '.reread'); },
   results: async page => { await SCREENS.grouping(page); await fillCircles(page); await click(page, '#submit-answer'); },
+  'practice results': async page => { // the right answer: 1 and 5, 2 and 4, and 3
+    await SCREENS['practice grouping'](page); await fillCircles(page);
+    await click(page, '.dye[data-poem="1"]'); await click(page, '.dye[data-poem="3"]'); await click(page, '.dye[data-poem="2"]', 2);
+    await click(page, '#submit-answer');
+  },
+  'results, a group of five': page => playSeed(page, '1137'),
+  'results, a group of four': page => playSeed(page, '263'),
+  'results, a group of three': page => playSeed(page, '3'),
   'final record': async page => {
     await click(page, '#start-menu'); await click(page, '#customize'); await click(page, '#rounds-less', 4);
     await click(page, '#custom-begin'); await readAll(page); await fillCircles(page);
@@ -59,24 +72,11 @@ const SCREENS = {
 const SHOWS = {
   home: '.screen-home', 'how to play': '.screen-howto', credits: '.screen-credits', start: '.screen-start', customize: '.screen-custom',
   reading: '.reading:not(:has(.tip))', 'practice reading': '.reading .tip', grouping: '.grouping .reread', 'grouping on Normal': '.grouping:not(:has(.reread, .tip))',
-  'practice grouping': '.grouping .tip', 'reopened poem': '.popup', results: '.results', 'final record': '.record',
+  'practice grouping': '.grouping .tip', 'reopened poem': '.popup', results: '.results', 'practice results': '.results.exact .tip',
+  'results, a group of five': '.revealed .slip:nth-child(5)', 'results, a group of four': '.revealed .slip:nth-child(4):last-child', 'results, a group of three': '.revealed .slip:nth-child(3):last-child', 'final record': '.record',
 };
 
-/** Runs in the browser, beside a frame that holds the game. Returns the @media rules about the window's size that choose no layout. */
-function findOddRules({ allowed }) {
-  const { contentDocument: doc, contentWindow: win } = document.querySelector('iframe');
-  const odd = new Set();
-  const collect = list => {
-    for (const rule of list) {
-      if (rule instanceof win.CSSMediaRule && /width|height/.test(rule.conditionText) && !allowed.includes(rule.conditionText)) odd.add(`has a rule for ${rule.conditionText}, which is not one of the layouts`);
-      if (rule.cssRules) collect(rule.cssRules);
-    }
-  };
-  for (const sheet of doc.styleSheets) collect(sheet.cssRules);
-  return [...odd];
-}
-
-/** Runs in the browser. Returns the text, gaps, margins and paddings that change between windows of one layout. */
+/** Runs in the browser, beside a frame that holds the game. Returns what changes between windows of one layout: text, gaps, margins, paddings, and how things are arranged. */
 function findUnsteady({ layouts }) {
   const frame = document.querySelector('iframe');
   const { contentDocument: doc, contentWindow: win } = frame;
@@ -91,9 +91,10 @@ function findUnsteady({ layouts }) {
       const css = win.getComputedStyle(el);
       if (css.display === 'inline' || !el.checkVisibility()) return null;
       const sizes = { 'font-size': css.fontSize, 'margin-top': css.marginTop, 'margin-bottom': css.marginBottom, 'padding-top': css.paddingTop, 'padding-bottom': css.paddingBottom };
-      // The side padding of .play only centers it, as side margins do. A row and a column may have different gaps.
+      // The side padding of .play only centers it, as side margins do.
       if (!el.matches('.play')) Object.assign(sizes, { 'padding-left': css.paddingLeft, 'padding-right': css.paddingRight });
-      return { ...sizes, [`gap (${css.flexDirection})`]: css.gap };
+      const columns = css.display === 'grid' && !el.matches('.chart-grid') ? css.gridTemplateColumns.split(' ').length : 0; // the chart fits in as many patterns as it can
+      return { ...sizes, gap: css.gap, display: css.display, direction: css.flexDirection, 'number of columns': columns };
     });
   };
   const found = [];
@@ -177,7 +178,6 @@ try {
       await game.waitForSelector(SHOWS[screen], { timeout: 5000 });
       await page.waitForTimeout(1000); // until the last screen has faded out
       const lines = [
-        ...await page.evaluate(findOddRules, { allowed: LAYOUTS.flatMap(({ rule }) => rule ?? []) }),
         ...await page.evaluate(findUnsteady, { layouts: LAYOUTS }),
       ];
       const misfits = await page.evaluate(findMisfits, { smallest: SMALLEST });

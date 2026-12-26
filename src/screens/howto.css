@@ -14,14 +14,11 @@
   .steps li {
     margin: 0;
     padding-top: 0.9rem;
-    border-top: 1px solid rgba(142, 116, 67, 0.35);
+    border-top: 1px solid var(--paper-line);
   }
   .steps h2 {
     margin-top: 0;
   }
-  .steps span[lang='ja'] {
-    line-height: 0;
-  } /* a kanji inside a sentence must not push its line down */
 
   @media (width < 40rem) {
     .steps {

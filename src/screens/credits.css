@@ -21,11 +21,11 @@
     color: var(--ink-soft);
   }
   .fine {
-    font-size: 0.85rem;
+    font-size: var(--size-small);
     color: var(--ink-soft);
   }
   a {
-    color: #7a4a1f;
+    color: var(--paper-link);
   }
 
   @media (width < 40rem) {
@@ -34,7 +34,7 @@
       gap: 0;
     }
     .credit-what {
-      font-size: 0.8rem;
+      font-size: var(--size-label);
       letter-spacing: 0.06em;
     }
     .actions button {

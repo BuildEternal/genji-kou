@@ -69,6 +69,9 @@
 - Within a layout, text, gaps and paddings have one fixed size. Do not add rules that only
   make resizing smoother: a clean switch from one layout to the next is right. Only a poem's
   paper and the board follow the window, and a poem's type follows its paper.
+- Colors and text sizes have names, listed at the top of `src/shared/base.css`; use those, and
+  add one only when none fits. Write one setting per line. `tests/styles.test.ts` checks these
+  rules, unused classes, misspelled names, and settings made twice for the same selector.
 - Each screen has its own file and its own stylesheet in `src/screens`. Everything in that
   stylesheet sits inside the screen's own class, so it cannot reach another screen
   (`tests/styles.test.ts` checks this). Put styles or code in `src/shared` only when more
@@ -76,8 +79,7 @@
 - After any change to a stylesheet or to a screen's markup, run
   `npm run check:layout` before pushing. In every window size from the smallest
   supported phone up, it fails if something is cut off, overlaps, sticks out or scrolls
-  when it should not, if a size changes within a layout, or if a rule is written for any
-  other window size. Fix the cause instead of adding a rule to cover it.
+  when it should not, or if a size or an arrangement changes within a layout. Fix the cause instead of adding a rule to cover it.
 - Run checks appropriate to the change (`npm test`, `npm run build`) and report
   results and gaps. For file moves, verify paths and unchanged source bytes.
   Schema tests establish neither literary nor scholarly accuracy.

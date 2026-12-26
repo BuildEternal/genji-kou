@@ -9,14 +9,14 @@
   opacity: 0.18;
 }
 .pname {
-  font-size: 1.25rem;
+  font-size: var(--size-name);
   color: var(--text);
 }
 .pname .romaji {
   font-style: italic;
 }
 .pgloss {
-  font-size: 0.85rem;
+  font-size: var(--size-small);
   color: var(--text-soft);
 }
 
@@ -24,17 +24,17 @@
   display: inline-grid;
   place-items: center;
   font-family: var(--mincho);
-  color: #fff4ea;
+  color: var(--seal-text);
   background: var(--vermilion);
   border-radius: 6px;
   box-shadow:
-    inset 0 0 0 3px rgba(255, 244, 234, 0.25),
-    0 0 30px rgba(184, 56, 42, 0.45);
+    inset 0 0 0 3px color-mix(in srgb, var(--seal-text) 25%, transparent),
+    0 0 30px color-mix(in srgb, var(--vermilion) 45%, transparent);
 }
 .seal.small {
   width: 2rem;
   height: 2rem;
-  font-size: 1.15rem;
+  font-size: var(--size-large);
   border-radius: 4px;
   box-shadow: none;
 }
@@ -62,10 +62,9 @@
   align-content: start; /* names line up across a row; a long English name wraps below */
   gap: 0.1rem;
   padding: 0.55rem 0.15rem 0.45rem;
-  font-size: 0.85rem;
+  font-size: var(--size-small);
   color: var(--text-soft);
-  background: rgba(236, 226, 207, 0.025);
-  border: 1px solid rgba(200, 163, 90, 0.12);
+  border: 1px solid var(--gold-wash);
   border-radius: 2px;
   cursor: default;
   transition:
@@ -76,27 +75,27 @@
   width: 2.4rem;
   height: 2.4rem;
   margin-bottom: 0.2rem;
-  color: #5b4f45;
+  color: var(--ink-soft);
 }
 .chart-cell [lang='ja'] {
   color: var(--text-soft);
 }
 .chart-cell .romaji {
   white-space: nowrap;
-  font-size: 0.65rem;
+  font-size: var(--size-tiny);
   font-style: italic;
-  color: rgba(181, 166, 144, 0.75);
+  color: var(--text-soft);
 }
 .chart-cell .chart-en {
-  font-size: 0.6rem;
+  font-size: var(--size-tiny);
   line-height: 1.25;
   text-align: center;
   text-wrap: balance;
-  color: rgba(181, 166, 144, 0.75);
+  color: var(--text-soft);
 }
 .chart-cell.seen {
-  border-color: rgba(200, 163, 90, 0.65);
-  background: rgba(200, 163, 90, 0.09);
+  border-color: var(--gold-soft);
+  background: var(--gold-wash);
 }
 .chart-cell.seen .genjikou {
   color: var(--gold);
@@ -105,10 +104,10 @@
   color: var(--text);
 }
 .chart-cell.guess {
-  border: 1px dashed rgba(236, 226, 207, 0.45);
+  border: 1px dashed var(--text-soft);
 }
 .chart-cell.guess .genjikou {
-  color: #c9bda9;
+  color: var(--text-soft);
 }
 .chart-cell.won::after {
   content: '玉';
@@ -119,8 +118,8 @@
   place-items: center;
   width: 1.1rem;
   height: 1.1rem;
-  font: 700 0.65rem/1 var(--mincho);
-  color: #fff4ea;
+  font: 700 var(--size-tiny)/1 var(--mincho);
+  color: var(--seal-text);
   background: var(--vermilion);
   border-radius: 3px;
 }

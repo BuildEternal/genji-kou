@@ -1,18 +1,20 @@
 /* Reading and grouping: always exactly the height of the window. What is around them has a fixed
    height and the paper or the board takes the rest, so the size of everything depends only on the
    window, never on the poem or the answer, and the button is in the same place on both. */
+/* As wide as the window, so that it cuts off no glow or shadow. */
 main.play {
   --sides: max(1rem, 50% - 30rem);
   flex: 1;
   min-height: 0;
   width: 100%;
   padding: 0.5rem var(--sides) max(1rem, env(safe-area-inset-bottom));
-} /* as wide as the window, so that it cuts off no glow or shadow */
+}
+/* Also while leaving, or the screen would jump up as it fades. */
 .play {
   display: flex;
   align-items: safe center;
   overflow-y: auto;
-} /* also while leaving, or the screen would jump up as it fades */
+}
 /* As tall as a laptop's window has room for, in its middle. */
 .play > * {
   display: flex;
@@ -35,7 +37,7 @@ main.play {
   width: 100%;
   margin: 0 auto;
   padding: 0.4rem 0.8rem;
-  font-size: 0.95rem;
+  font-size: var(--size-normal);
   line-height: 1.35;
   text-align: left;
 }
@@ -46,7 +48,7 @@ main.play {
     max-height: none;
   }
   .play .tip {
-    font-size: 0.85rem;
+    font-size: var(--size-small);
   }
 }
 /* A low window, such as a phone on its side: the paper or the board on one side, everything else beside it. */
@@ -58,6 +60,6 @@ main.play {
     display: grid;
   }
   .play .tip {
-    font-size: 0.85rem;
+    font-size: var(--size-small);
   }
 }

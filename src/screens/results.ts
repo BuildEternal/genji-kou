@@ -52,7 +52,7 @@ export const results: Screen = {
             <h2><span class="keep" lang="ja">${escape(first.chapter_title_ja)}</span> <span class="fine">${keepText(`${chapterEnglish(first.chapter_number)} · Chapter ${first.chapter_number}`)}</span></h2>
             <p class="context">${escape(bucket.context)}</p>
             ${edges.length ? sharedWording(bucket, edges) : '<p class="fine">No other poem in this round belongs with this one.</p>'}
-            <div class="revealed">${selected.map(({ card, index }) => `<div class="slip small"><p class="slip-no">${index + 1}</p>${poemHtml(db, card.poem, `${noteFor(db, card.poem)}<p class="attribution">${keep([escape(card.poem.speaker), `<a href="${escape(card.poem.original_page_url)}" target="_blank" rel="noopener noreferrer">Source Text</a>`, `Poem ${card.poem.poem_id}`])}</p>`, card)}</div>`).join('')}</div>
+            <div class="revealed">${selected.map(({ card, index }) => `<div class="slip"><p class="slip-no">${index + 1}</p>${poemHtml(db, card.poem, `${noteFor(db, card.poem)}<p class="attribution">${keep([escape(card.poem.speaker), `<a href="${escape(card.poem.original_page_url)}" target="_blank" rel="noopener noreferrer">Source Text</a>`, `Poem ${card.poem.poem_id}`])}</p>`, card)}</div>`).join('')}</div>
           </article>`;
         }).join('')}</div>
         ${chart('Gold: the incense. Dashed: your answer.', key => key === patternKey(actual) ? ' seen' : key === patternKey(answered) ? ' guess' : '')}
